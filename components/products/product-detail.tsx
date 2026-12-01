@@ -1,5 +1,6 @@
 import { ProductBuyPanel } from "@/components/products/product-buy-panel";
 import { ProductCard, productPath } from "@/components/products/product-card";
+import { ProductImageZoom } from "@/components/products/product-image-zoom";
 import { APP_CONFIG } from "@/lib/constants";
 import { formatRupiah } from "@/lib/utils";
 import type { Product } from "@/types/global";
@@ -12,7 +13,6 @@ import {
   Lock,
   ShieldCheck,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 const STEPS = [
@@ -127,24 +127,15 @@ export function ProductDetail({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-10">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="nb overflow-hidden rounded-lg bg-paper-2">
-              <div className="relative aspect-[4/3] w-full">
-                {product.image_url ? (
-                  <Image
-                    src={product.image_url}
-                    alt={product.title}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 55vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <FileCheck2 className="size-16 text-ink-soft/40" />
-                  </div>
-                )}
+            {product.image_url ? (
+              <ProductImageZoom src={product.image_url} alt={product.title} />
+            ) : (
+              <div className="nb overflow-hidden rounded-lg bg-paper-2">
+                <div className="flex aspect-[4/3] w-full items-center justify-center">
+                  <FileCheck2 className="size-16 text-ink-soft/40" />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
               <div className="nb-sm rounded-md bg-paper p-2">

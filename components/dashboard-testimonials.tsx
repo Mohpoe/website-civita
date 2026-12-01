@@ -304,7 +304,7 @@ export default function DashboardTestimonials({ testimonials }: DashboardTestimo
         </CardContent>
       </Card>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} disablePointerDismissal={true}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Testimoni" : "Tambah Testimoni"}</DialogTitle>

@@ -555,6 +555,9 @@ export default function DashboardCategory({ categories }: DashboardCategoryProps
               </FieldGroup>
             </form>
             <DialogFooter>
+              <p className="mr-auto text-[11px] text-muted-foreground">
+                <span className="text-destructive">*</span> wajib diisi
+              </p>
               <DialogClose render={<Button variant="outline" />}>Batal</DialogClose>
               <Button form="categoryForm" type="submit" disabled={upsertIsPending}>
                 {upsertIsPending ? "Menyimpan..." : "Simpan"}

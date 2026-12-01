@@ -80,7 +80,7 @@ export function PublicFooter({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  className="nb-sm nb-press inline-flex h-9 w-9 items-center justify-center rounded-md bg-paper text-ink"
+                  className="nb-sm nb-press inline-flex h-9 w-9 items-center justify-center rounded-md bg-coral text-on-accent"
                 >
                   <Instagram className="size-4" />
                 </a>
@@ -91,7 +91,7 @@ export function PublicFooter({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="nb-sm nb-press inline-flex h-9 w-9 items-center justify-center rounded-md bg-paper text-ink"
+                  className="nb-sm nb-press inline-flex h-9 w-9 items-center justify-center rounded-md bg-sky text-on-accent"
                 >
                   <TfiLinkedin className="size-4" />
                 </a>

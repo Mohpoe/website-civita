@@ -1265,7 +1265,9 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
                   {
                     // #region Alamat Halaman
                     <Field>
-                      <Label htmlFor="slug">Alamat Halaman</Label>
+                      <Label htmlFor="slug">
+                        Alamat Halaman <span className="text-muted-foreground">· opsional</span>
+                      </Label>
                       <Input
                         id="slug"
                         name="slug"
@@ -1300,7 +1302,9 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
                         />
                       </Field>
                       <Field>
-                        <FieldLabel htmlFor="isActive">Status Publikasi</FieldLabel>
+                        <FieldLabel htmlFor="isActive">
+                          Status Publikasi <span className="text-muted-foreground">· opsional</span>
+                        </FieldLabel>
                         <div className="flex items-center space-x-3 h-full">
                           <Switch
                             id="isActive"
@@ -1537,6 +1541,9 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
             </div>
 
             <DialogFooter className="pt-4">
+              <p className="mr-auto text-[11px] text-muted-foreground">
+                <span className="text-destructive">*</span> wajib · opsional boleh dikosongkan
+              </p>
               <DialogClose render={<Button variant="outline" />} disabled={upsertIsPending || isUploadingFile}>
                 Batal
               </DialogClose>

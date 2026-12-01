@@ -605,7 +605,7 @@ export function DashboardServiceCatalog({ services }: DashboardServiceCatalogPro
         </CardContent>
       </Card>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} disablePointerDismissal={true}>
         <DialogContent className="w-full sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{editing ? "Ubah Layanan" : "Tambah Layanan"}</DialogTitle>
@@ -685,19 +685,34 @@ export function DashboardServiceCatalog({ services }: DashboardServiceCatalogPro
                   />
                 </Field>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="serviceIcon">
-                      Ikon <span className="text-muted-foreground">· opsional</span>
-                    </FieldLabel>
-                    <div className="flex items-center gap-2">
+                <Field>
+                  <FieldLabel>
+                    Tampilan kartu <span className="text-muted-foreground">· opsional</span>
+                  </FieldLabel>
+                  <div className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-3">
+                    <div className="flex items-center gap-3">
                       <span
                         className={cn(
-                          "flex size-8 shrink-0 items-center justify-center rounded-md border-2 border-ink text-on-accent",
+                          "flex size-10 shrink-0 items-center justify-center rounded-md border-2 border-ink",
                           previewAccentClass,
+                          accentValue === "auto" ? "text-ink" : "text-on-accent",
                         )}
                       >
-                        <PreviewIcon className="size-4" />
+                        <PreviewIcon className="size-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-ink">
+                          {name.trim() || "Nama layanan"}
+                        </p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {tagsInput.trim() || "Tag otomatis dari bahasa"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Ikon
                       </span>
                       <Select
                         name="icon"
@@ -724,49 +739,52 @@ export function DashboardServiceCatalog({ services }: DashboardServiceCatalogPro
                         </SelectContent>
                       </Select>
                     </div>
-                  </Field>
 
-                  <Field>
-                    <FieldLabel>
-                      Warna aksen <span className="text-muted-foreground">· opsional</span>
-                    </FieldLabel>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setAccentValue("auto")}
-                        className={cn(
-                          "h-8 rounded-md border-2 px-2.5 text-[11px] font-medium transition-colors",
-                          accentValue === "auto"
-                            ? "border-foreground bg-muted"
-                            : "border-border bg-background hover:bg-muted",
-                        )}
-                      >
-                        Otomatis
-                      </button>
-                      {SERVICE_ACCENTS.map((item) => (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Warna aksen
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
-                          key={item.value}
                           type="button"
-                          onClick={() => setAccentValue(item.value)}
-                          aria-label={item.label}
-                          title={item.label}
+                          onClick={() => setAccentValue("auto")}
+                          aria-pressed={accentValue === "auto"}
                           className={cn(
-                            "size-8 rounded-md border-2 transition-transform hover:scale-105",
-                            ACCENT_BG[item.value],
-                            accentValue === item.value
-                              ? "border-foreground ring-2 ring-foreground/20"
-                              : "border-ink/30",
+                            "h-8 rounded-md border-2 px-2.5 text-[11px] font-medium transition-colors",
+                            accentValue === "auto"
+                              ? "border-foreground bg-muted"
+                              : "border-border bg-background hover:bg-muted",
                           )}
-                        />
-                      ))}
+                        >
+                          Otomatis
+                        </button>
+                        <span className="h-4 w-px bg-border" aria-hidden="true" />
+                        {SERVICE_ACCENTS.map((item) => (
+                          <button
+                            key={item.value}
+                            type="button"
+                            onClick={() => setAccentValue(item.value)}
+                            aria-label={item.label}
+                            aria-pressed={accentValue === item.value}
+                            title={item.label}
+                            className={cn(
+                              "size-8 rounded-md border-2 transition-transform hover:scale-105",
+                              ACCENT_BG[item.value],
+                              accentValue === item.value
+                                ? "border-foreground ring-2 ring-foreground/20"
+                                : "border-ink/30",
+                            )}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <input
-                      type="hidden"
-                      name="accent"
-                      value={accentValue === "auto" ? "" : accentValue}
-                    />
-                  </Field>
-                </div>
+                  </div>
+                  <input
+                    type="hidden"
+                    name="accent"
+                    value={accentValue === "auto" ? "" : accentValue}
+                  />
+                </Field>
 
                 <Field>
                   <FieldLabel htmlFor="serviceTags">

@@ -185,7 +185,7 @@ export function ServiceOrderList({
                 ? "Pesanan baru akan muncul di sini setelah klien membayar."
                 : "Tidak ada pesanan pada filter atau kata kunci ini."
               : orders.length === 0
-                ? "Mulai dari CV ATS Friendly atau surat lamaran. Admin akan mengerjakan bersama kamu lewat chat."
+                ? "Pilih layanan, isi data, lalu bayar. Setelah itu, kamu bisa memantau proses dan chat langsung dengan admin."
                 : searchQuery
                   ? `Tidak ada pesanan yang cocok dengan kata kunci "${searchQuery}".`
                   : "Kamu belum memiliki pesanan dengan status terpilih."
