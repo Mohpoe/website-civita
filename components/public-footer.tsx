@@ -118,7 +118,7 @@ export function PublicFooter({
             <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
               Alat PDF Gratis
             </h2>
-            {PDF_TOOLS.slice(0, 6).map((tool) => (
+            {PDF_TOOLS.map((tool) => (
               <Link
                 key={tool.id}
                 href={tool.href}

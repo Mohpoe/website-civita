@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ROUTES.PDF_TOOLS.PDF_SPLITTER,
     ROUTES.PDF_TOOLS.PDF_TO_IMAGE,
     ROUTES.PDF_TOOLS.IMAGE_TO_PDF,
+    ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
   ];
 
   return [

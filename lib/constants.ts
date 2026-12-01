@@ -75,6 +75,7 @@ export const ROUTES = {
     PDF_TO_IMAGE: "/pdf-to-image",
     PDF_TO_WORD: "/pdf-to-word",
     IMAGE_TO_PDF: "/image-to-pdf",
+    IMAGE_COMPRESSOR: "/image-compressor",
   },
 };
 

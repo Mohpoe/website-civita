@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileDown, FileImage, FileText, FileType2, Images, Scissors } from "lucide-react";
+import { FileDown, FileImage, FileText, FileType2, ImageDown, Images, Scissors } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 
 export type PdfTool = {
@@ -66,5 +66,14 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_TO_WORD,
     icon: FileType2,
     accent: "red",
+  },
+  {
+    id: "image-compressor",
+    name: "Image Compressor",
+    shortName: "Kompres Gambar",
+    description: "Kecilkan ukuran JPG, PNG, dan WebP dengan mengubah dimensi, kualitas, dan format secara nyata.",
+    href: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
+    icon: ImageDown,
+    accent: "orange",
   },
 ];
