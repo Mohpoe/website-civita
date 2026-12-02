@@ -40,7 +40,7 @@ export default function PdfSplitterPage() {
               "Klik area unggah lalu pilih satu file PDF. Ukuran maksimal 100 MB.",
               "Pilih mode pemisahan: semua halaman, rentang halaman, atau halaman tertentu.",
               "Untuk halaman tertentu, tulis nomor halaman dengan format seperti 2, 3-6, 8, lalu pilih gabung jadi satu PDF atau pisah per halaman.",
-              "Klik tombol Pisahkan PDF, lalu unduh hasilnya satu per satu atau sekaligus dalam file ZIP.",
+              "Bila hasilnya berupa gabungan beberapa halaman, pilih ukuran halaman hasil agar semua halaman seragam. Lalu klik tombol Pisahkan PDF dan unduh hasilnya satu per satu atau sekaligus dalam file ZIP.",
             ]}
             faqs={[
               {

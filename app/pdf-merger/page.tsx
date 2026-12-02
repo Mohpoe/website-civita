@@ -39,6 +39,7 @@ export default function PdfMergerPage() {
             steps={[
               "Klik area unggah lalu pilih minimal 2 file PDF. Maksimal 20 file dengan ukuran 50 MB per file.",
               "Atur urutan file dengan tombol naik/turun. Urutan ini menentukan urutan halaman pada hasil gabungan.",
+              "Pilih ukuran halaman hasil. Default-nya Seragam A4 Portrait agar semua halaman rapi; pilih Asli bila ingin mempertahankan ukuran tiap halaman.",
               "Klik tombol Gabung PDF dan tunggu proses selesai. Semua berjalan di browser Anda.",
               "Unduh file hasil gabungan, atau hapus file tertentu lalu ulangi jika urutannya belum sesuai.",
             ]}
@@ -52,6 +53,12 @@ export default function PdfMergerPage() {
                 question: "Apakah urutan file bisa diubah sebelum digabung?",
                 answer:
                   "Bisa. Gunakan tombol naik/turun pada daftar file. PDF digabung sesuai urutan yang tampil di daftar.",
+              },
+              {
+                question:
+                  "Bagaimana kalau ukuran halaman tiap file berbeda?",
+                answer:
+                  "Pilih ukuran halaman hasil pada bagian Pengaturan Hasil. Mode Seragam akan menyesuaikan setiap halaman agar pas di tengah ukuran target (mis. A4) tanpa mengubah proporsi, sehingga tidak ada halaman yang lebih besar atau kecil. Teks tetap bisa dipilih dan dicari.",
               },
               {
                 question: "Apakah file PDF saya diunggah ke server?",

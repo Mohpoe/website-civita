@@ -9,7 +9,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import {
+  PAGE_SIZE_OPTIONS,
+  appendPagesWithSize,
+  getVisualPageSize,
+  type PageSizeMode,
+} from "@/lib/pdf-page-size";
 import {
   DndContext,
   KeyboardSensor,
@@ -34,6 +42,7 @@ import {
   DownloadIcon,
   FileTextIcon,
   GripVerticalIcon,
+  InfoIcon,
   PlusIcon,
   RefreshCwIcon,
   Trash2Icon,
@@ -168,6 +177,7 @@ export default function DashboardPdfMerger() {
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [isMerging, setIsMerging] = useState(false);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
+  const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>("a4-portrait");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const sensors = useSensors(
@@ -287,14 +297,29 @@ export default function DashboardPdfMerger() {
     try {
       const mergedPdf = await PDFDocument.create();
 
+      // Untuk mode "ikuti halaman pertama", target ditentukan dari halaman
+      // pertama file pertama agar seluruh hasil memakai ukuran yang sama.
+      let firstPageSize: { width: number; height: number } | undefined;
+      if (pageSizeMode === "follow-first") {
+        const firstFile = files.find((item) => item.arrayBuffer);
+        if (firstFile?.arrayBuffer) {
+          const firstDoc = await PDFDocument.load(firstFile.arrayBuffer);
+          if (firstDoc.getPageCount() > 0) {
+            firstPageSize = getVisualPageSize(firstDoc.getPage(0));
+          }
+        }
+      }
+
       for (const item of files) {
         if (!item.arrayBuffer) continue;
         const sourcePdf = await PDFDocument.load(item.arrayBuffer);
-        const copiedPages = await mergedPdf.copyPages(
+        await appendPagesWithSize(
+          mergedPdf,
           sourcePdf,
-          sourcePdf.getPageIndices()
+          sourcePdf.getPageIndices(),
+          pageSizeMode,
+          firstPageSize,
         );
-        copiedPages.forEach((page) => mergedPdf.addPage(page));
       }
 
       const mergedBytes = await mergedPdf.save();
@@ -336,6 +361,7 @@ export default function DashboardPdfMerger() {
   const handleReset = () => {
     setFiles([]);
     setMergedBlob(null);
+    setPageSizeMode("a4-portrait");
   };
 
   return (
@@ -427,6 +453,55 @@ export default function DashboardPdfMerger() {
                 </div>
               </SortableContext>
             </DndContext>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Pengaturan hasil */}
+      {files.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-normal">Pengaturan Hasil</CardTitle>
+            <CardDescription>
+              Samakan ukuran halaman agar hasil gabungan rapi dan tidak campur.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="page-size-mode" className="text-sm font-medium">
+                Ukuran halaman hasil
+              </Label>
+              <Select
+                value={pageSizeMode}
+                items={PAGE_SIZE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                onValueChange={(value) => {
+                  setPageSizeMode((value ?? "a4-portrait") as PageSizeMode);
+                  setMergedBlob(null);
+                }}
+              >
+                <SelectTrigger id="page-size-mode" className="w-full sm:w-80">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <p className="flex items-start gap-2 rounded-md bg-muted/50 p-3 text-xs text-muted-foreground">
+              <InfoIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Halaman yang lebih besar atau lebih kecil akan disesuaikan agar
+                pas di tengah ukuran target tanpa distorsi. Teks tetap bisa
+                dipilih dan dicari.
+              </span>
+            </p>
           </CardContent>
         </Card>
       )}

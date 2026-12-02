@@ -11,15 +11,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
+import { PAGE_SIZE_OPTIONS, appendPagesWithSize, getVisualPageSize, type PageSizeMode } from "@/lib/pdf-page-size";
 import JSZip from "jszip";
 import {
   ArchiveIcon,
   CheckIcon,
   DownloadIcon,
   FileTextIcon,
+  InfoIcon,
   PlusIcon,
   RefreshCwIcon,
   ScissorsIcon,
@@ -100,6 +103,7 @@ export default function DashboardPdfSplitter() {
   const [rangeTo, setRangeTo] = useState("1");
   const [customPages, setCustomPages] = useState("");
   const [customMerge, setCustomMerge] = useState(true);
+  const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>("original");
   const [splitResults, setSplitResults] = useState<SplitResult[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -210,12 +214,21 @@ export default function DashboardPdfSplitter() {
           return;
         }
         const newPdf = await PDFDocument.create();
-        const pagesToCopy = [];
+        const pagesToCopy: number[] = [];
         for (let i = from - 1; i < to; i++) {
           pagesToCopy.push(i);
         }
-        const copiedPages = await newPdf.copyPages(sourcePdf, pagesToCopy);
-        copiedPages.forEach((page) => newPdf.addPage(page));
+        const firstPageSize =
+          pageSizeMode === "follow-first" && pagesToCopy.length > 0
+            ? getVisualPageSize(sourcePdf.getPage(pagesToCopy[0]))
+            : undefined;
+        await appendPagesWithSize(
+          newPdf,
+          sourcePdf,
+          pagesToCopy,
+          pageSizeMode,
+          firstPageSize,
+        );
         const pdfBytes = await newPdf.save();
         const blob = new Blob([pdfBytes as unknown as BlobPart], { type: "application/pdf" });
         results.push({
@@ -238,11 +251,18 @@ export default function DashboardPdfSplitter() {
 
         if (customMerge) {
           const newPdf = await PDFDocument.create();
-          const copiedPages = await newPdf.copyPages(
+          const indices = pageNumbers.map((p) => p - 1);
+          const firstPageSize =
+            pageSizeMode === "follow-first" && indices.length > 0
+              ? getVisualPageSize(sourcePdf.getPage(indices[0]))
+              : undefined;
+          await appendPagesWithSize(
+            newPdf,
             sourcePdf,
-            pageNumbers.map((p) => p - 1)
+            indices,
+            pageSizeMode,
+            firstPageSize,
           );
-          copiedPages.forEach((page) => newPdf.addPage(page));
           const pdfBytes = await newPdf.save();
           const blob = new Blob([pdfBytes as unknown as BlobPart], { type: "application/pdf" });
           const rangeLabel = pageNumbers.length === 1
@@ -342,6 +362,7 @@ export default function DashboardPdfSplitter() {
     setRangeTo("1");
     setCustomPages("");
     setCustomMerge(true);
+    setPageSizeMode("original");
   };
 
   return (
@@ -581,6 +602,45 @@ export default function DashboardPdfSplitter() {
                     </Label>
                   </RadioGroup>
                 </div>
+              </div>
+            )}
+
+            {(splitMode === "range" || (splitMode === "custom" && customMerge)) && (
+              <div className="space-y-3 rounded-lg border border-input bg-muted/30 p-4">
+                <div className="space-y-2">
+                  <Label htmlFor="split-page-size" className="text-sm font-medium">
+                    Ukuran halaman hasil
+                  </Label>
+                  <Select
+                    value={pageSizeMode}
+                    items={PAGE_SIZE_OPTIONS.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    onValueChange={(value) =>
+                      setPageSizeMode((value ?? "original") as PageSizeMode)
+                    }
+                  >
+                    <SelectTrigger id="split-page-size" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAGE_SIZE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <InfoIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    Gunakan pilihan &quot;Seragam&quot; untuk menyamakan ukuran
+                    halaman pada hasil gabungan. Halaman tetap proporsional dan
+                    teks bisa dipilih.
+                  </span>
+                </p>
               </div>
             )}
 
