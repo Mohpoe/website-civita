@@ -158,6 +158,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     ],
   };
 
+  // Skema WebSite memberi tahu Google nama situs yang ditampilkan pada hasil
+  // pencarian. Tanpa ini Google memakai domain (civita.id), bukan "CIVITA".
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${APP_CONFIG.URL}/#website`,
+    "url": APP_CONFIG.URL,
+    "name": siteSettings.brandName,
+    "alternateName": APP_CONFIG.ALTERNATE_NAMES,
+    "publisher": { "@id": organizationId },
+    "inLanguage": "id-ID",
+  };
+
   return (
     <html
       lang="id"
@@ -169,6 +182,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
           }}
         />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
