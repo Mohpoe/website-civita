@@ -295,7 +295,7 @@ export default async function HomePage() {
               <SectionHeading
                 eyebrow="Layanan"
                 title="Jasa pembuatan berkas lamaran yang mudah di-screening HR."
-                description="Tersedia jasa pembuatan CV, Ressume, Surat Lamara, dan lainnya. Dijamin ATS-friendly dan mudah di-screening HR."
+                description="Tersedia jasa pembuatan CV, Resume, Surat Lamaran, dan lainnya. Dijamin ATS-friendly dan mudah di-screening HR."
                 className="max-w-2xl"
               />
               <Link
