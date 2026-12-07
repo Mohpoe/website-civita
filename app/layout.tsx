@@ -65,7 +65,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "jasa bikin brosur",
       "jasa buat brosur",
       "desain brosur",
-      "bikin cv profesional"
+      "bikin cv profesional",
+      "jasa buat cv bahasa inggris",
+      "jasa bikin cover letter inggris"
     ],
     authors: [{ name: settings.brandName }],
     creator: settings.brandName,
