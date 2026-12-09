@@ -45,6 +45,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useFileDrop } from "@/lib/use-file-drop";
 import { SiWhatsapp } from "react-icons/si";
 
 interface ServiceOrderRoomProps {
@@ -113,6 +114,10 @@ export function ServiceOrderRoom({
   const [uploadProgress, setUploadProgress] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: false,
+    disabled: isUploading || isSending,
+  });
   const lastCountRef = useRef(initialMessages.length);
   const isAdmin = viewer === "admin";
 
@@ -569,7 +574,13 @@ export function ServiceOrderRoom({
               </Attachment>
             ) : null}
 
-            <InputGroup className="items-end">
+            <InputGroup
+              {...handlers}
+              className={cn(
+                "items-end transition-shadow",
+                isDragging && "ring-2 ring-ink/25",
+              )}
+            >
               <InputGroupTextarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
@@ -581,7 +592,7 @@ export function ServiceOrderRoom({
                 }}
                 rows={2}
                 maxLength={2000}
-                placeholder="Tulis pesan…"
+                placeholder={isDragging ? "Lepaskan file di sini" : "Tulis pesan…"}
                 title="Enter untuk kirim · Shift+Enter baris baru"
                 className="min-h-11 py-2.5 leading-6"
               />

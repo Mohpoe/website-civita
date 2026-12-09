@@ -23,6 +23,8 @@ import {
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { cn } from "cn";
+import { useFileDrop } from "@/lib/use-file-drop";
 
 interface DashboardSettingsProps {
   settings: SiteSettings;
@@ -35,6 +37,10 @@ export default function DashboardSettings({ settings }: DashboardSettingsProps) 
   const [logoUrl, setLogoUrl] = useState(settings.logoUrl);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: false,
+    disabled: isUploading,
+  });
 
   useEffect(() => {
     if (!state) return;
@@ -140,18 +146,38 @@ export default function DashboardSettings({ settings }: DashboardSettingsProps) 
             <CardDescription>PNG/SVG transparan, maksimal 2 MB.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="flex h-28 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/40">
+            <div
+              {...handlers}
+              onClick={() => fileInputRef.current?.click()}
+              className={cn(
+                "flex h-28 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed transition-colors",
+                isDragging
+                  ? "border-ink bg-sage/25 ring-2 ring-ink/25"
+                  : "border-border bg-muted/40 hover:bg-muted/60",
+              )}
+            >
               {logoUrl ? (
-                <Image
-                  src={logoUrl}
-                  alt="Pratinjau logo"
-                  width={96}
-                  height={96}
-                  className="h-20 w-20 object-contain"
-                  unoptimized
-                />
+                <div className="relative">
+                  <Image
+                    src={logoUrl}
+                    alt="Pratinjau logo"
+                    width={96}
+                    height={96}
+                    className="h-20 w-20 object-contain"
+                    unoptimized
+                  />
+                  {isDragging && (
+                    <span className="absolute inset-0 flex items-center justify-center rounded-md bg-paper/85 text-center text-[11px] font-semibold text-ink">
+                      Lepaskan file di sini
+                    </span>
+                  )}
+                </div>
               ) : (
-                <span className="text-sm text-muted-foreground">Belum ada logo</span>
+                <span className="px-4 text-center text-sm text-muted-foreground">
+                  {isDragging
+                    ? "Lepaskan file di sini"
+                    : "Seret file ke sini, atau klik untuk memilih"}
+                </span>
               )}
             </div>
 

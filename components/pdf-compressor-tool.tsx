@@ -25,6 +25,7 @@ import {
   XIcon
 } from "lucide-react";
 import { compressPdf, type CompressionMethod } from "@/lib/pdf-compressor";
+import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
 
@@ -92,6 +93,10 @@ export default function DashboardPdfCompressor() {
   const [selectedPreset, setSelectedPreset] = useState<CompressionPreset["id"]>("recommended");
   const [customQuality, setCustomQuality] = useState([60]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: false,
+    disabled: isCompressing,
+  });
 
   const currentPreset = PRESETS.find((p) => p.id === selectedPreset) || PRESETS[1];
   const quality = selectedPreset === "custom" ? customQuality[0] : currentPreset.quality;
@@ -239,15 +244,21 @@ export default function DashboardPdfCompressor() {
           </CardHeader>
           <CardContent>
             <div
-              className="flex flex-col items-center justify-center py-6 sm:py-8 md:py-12 border-2 border-dashed border-input rounded-lg text-center hover:bg-muted transition-colors cursor-pointer gap-2 sm:gap-3"
+              {...handlers}
+              className={cn(
+                "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed py-6 text-center transition-colors sm:gap-3 sm:py-8 md:py-12",
+                fileDropActiveClass(isDragging),
+              )}
               onClick={() => fileInputRef.current?.click()}
             >
-              <PlusIcon className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
+              <PlusIcon className="h-8 w-8 text-muted-foreground sm:h-10 sm:w-10" />
               <span className="text-sm font-medium text-foreground">
-                Klik untuk memilih file PDF
+                {isDragging ? "Lepaskan file di sini" : "Seret file ke sini, atau klik untuk memilih"}
               </span>
               <span className="text-xs text-muted-foreground">
-                Ukuran file maksimal {MAX_FILE_SIZE_MB} MB
+                {isDragging
+                  ? "File PDF akan langsung dimuat"
+                  : `PDF • Ukuran file maksimal ${MAX_FILE_SIZE_MB} MB`}
               </span>
               <Input
                 ref={fileInputRef}

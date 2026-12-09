@@ -14,6 +14,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
+import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
 import JSZip from "jszip";
 import {
   DownloadIcon,
@@ -486,6 +487,10 @@ export default function ImageCompressorTool() {
   const [globalQuality, setGlobalQuality] = useState(80);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: true,
+    disabled: isProcessing,
+  });
   const itemsRef = useRef<ImageItem[]>([]);
 
   useEffect(() => {
@@ -782,13 +787,21 @@ export default function ImageCompressorTool() {
         </CardHeader>
         <CardContent>
           <label
-            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input py-6 text-center transition-colors hover:bg-muted sm:gap-3 sm:py-8 md:py-10"
+            {...handlers}
+            className={cn(
+              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed py-6 text-center transition-colors sm:gap-3 sm:py-8 md:py-10",
+              fileDropActiveClass(isDragging),
+            )}
             onClick={() => fileInputRef.current?.click()}
           >
             <PlusIcon className="h-7 w-7 text-muted-foreground sm:h-8 sm:w-8" />
-            <span className="text-sm font-medium text-foreground">Klik untuk memilih gambar</span>
+            <span className="text-sm font-medium text-foreground">
+              {isDragging ? "Lepaskan file di sini" : "Seret file ke sini, atau klik untuk memilih"}
+            </span>
             <span className="text-xs text-muted-foreground">
-              JPG, PNG, WebP • Maksimal {MAX_FILE_SIZE_MB} MB per file
+              {isDragging
+                ? "Gambar akan langsung ditambahkan ke daftar"
+                : `JPG, PNG, WebP • Maksimal ${MAX_FILE_SIZE_MB} MB per file`}
             </span>
             <Input
               ref={fileInputRef}

@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { cn } from "cn";
+import { useFileDrop } from "@/lib/use-file-drop";
 
 export function ServiceResultPanel({ order }: { order: ServiceOrder }) {
   const router = useRouter();
@@ -30,6 +32,10 @@ export function ServiceResultPanel({ order }: { order: ServiceOrder }) {
   const [progress, setProgress] = useState(0);
   const [isDeleting, startDelete] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(inputRef, {
+    multiple: false,
+    disabled: isUploading,
+  });
 
   useEffect(() => {
     if (!state) return;
@@ -114,8 +120,15 @@ export function ServiceResultPanel({ order }: { order: ServiceOrder }) {
                 <FieldLabel>Berkas hasil</FieldLabel>
                 <button
                   type="button"
+                  {...handlers}
+                  disabled={isUploading}
                   onClick={() => inputRef.current?.click()}
-                  className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/30 px-6 py-8 text-sm transition-colors hover:bg-muted/50"
+                  className={cn(
+                    "flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-sm transition-colors",
+                    isDragging
+                      ? "border-ink bg-sage/25 text-ink ring-2 ring-ink/25"
+                      : "border-border bg-muted/30 hover:bg-muted/50",
+                  )}
                 >
                   {isUploading ? (
                     <>
@@ -127,13 +140,17 @@ export function ServiceResultPanel({ order }: { order: ServiceOrder }) {
                       <FileUpIcon className="size-7 text-emerald-600" />
                       <span className="font-medium">{fileName || "Berkas siap dikirim"}</span>
                       <span className="text-xs text-muted-foreground">
-                        Klik untuk mengganti berkas
+                        {isDragging
+                          ? "Lepaskan file di sini"
+                          : "Seret file ke sini untuk mengganti berkas"}
                       </span>
                     </>
                   ) : (
                     <>
                       <UploadCloudIcon className="size-7" />
-                      Klik untuk memilih berkas (PDF/DOC/ZIP, maks. 15 MB)
+                      {isDragging
+                        ? "Lepaskan file di sini"
+                        : "Seret file ke sini, atau klik untuk memilih (PDF/DOC/ZIP, maks. 15 MB)"}
                     </>
                   )}
                 </button>

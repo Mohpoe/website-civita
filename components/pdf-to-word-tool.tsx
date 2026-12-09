@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
+import { useFileDrop } from "@/lib/use-file-drop";
 import { uploadPresigned } from "@vercel/blob/client";
 import {
   CheckCircle2Icon,
@@ -93,6 +94,10 @@ export default function PdfToWordTool() {
   const [turnstileError, setTurnstileError] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(inputRef, {
+    multiple: false,
+    disabled: phase === "uploading" || phase === "converting",
+  });
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
@@ -452,15 +457,24 @@ export default function PdfToWordTool() {
 
       {!file && !result && (
         <div
-          className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-ink/40 bg-paper-2/60 px-4 py-10 text-center transition-colors hover:bg-paper-2"
+          {...handlers}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed px-4 py-10 text-center transition-colors",
+            isDragging
+              ? "border-ink bg-sage/25 ring-2 ring-ink/25"
+              : "border-ink/40 bg-paper-2/60 hover:bg-paper-2",
+          )}
           onClick={() => inputRef.current?.click()}
         >
-          <FileType2Icon className="w-10 h-10 text-foreground/60" />
+          <FileType2Icon className="h-10 w-10 text-foreground/60" />
           <div>
-            <p className="text-sm font-bold">Klik untuk memilih file PDF</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Maksimal {PDF_TO_WORD_CONFIG.maxFileMb} MB •{" "}
-              {PDF_TO_WORD_CONFIG.maxPages} halaman • 1 file
+            <p className="text-sm font-bold">
+              {isDragging ? "Lepaskan file di sini" : "Seret file ke sini, atau klik untuk memilih"}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {isDragging
+                ? "File PDF akan langsung dimuat"
+                : `PDF • Maksimal ${PDF_TO_WORD_CONFIG.maxFileMb} MB • ${PDF_TO_WORD_CONFIG.maxPages} halaman • 1 file`}
             </p>
           </div>
           <input

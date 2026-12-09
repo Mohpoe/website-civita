@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
+import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
 import JSZip from "jszip";
 import {
   ArchiveIcon,
@@ -105,6 +106,10 @@ export default function DashboardPdfToImage() {
   const [rangeTo, setRangeTo] = useState("1");
   const [customPages, setCustomPages] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: false,
+    disabled: isConverting,
+  });
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -388,15 +393,21 @@ export default function DashboardPdfToImage() {
           </CardHeader>
           <CardContent>
             <div
-              className="flex flex-col items-center justify-center py-6 sm:py-8 md:py-12 border-2 border-dashed border-input rounded-lg text-center hover:bg-muted transition-colors cursor-pointer gap-2 sm:gap-3"
+              {...handlers}
+              className={cn(
+                "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed py-6 text-center transition-colors sm:gap-3 sm:py-8 md:py-12",
+                fileDropActiveClass(isDragging),
+              )}
               onClick={() => fileInputRef.current?.click()}
             >
-              <PlusIcon className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" />
+              <PlusIcon className="h-8 w-8 text-muted-foreground sm:h-10 sm:w-10" />
               <span className="text-sm font-medium text-foreground">
-                Klik untuk memilih file PDF
+                {isDragging ? "Lepaskan file di sini" : "Seret file ke sini, atau klik untuk memilih"}
               </span>
               <span className="text-xs text-muted-foreground">
-                Ukuran file maksimal {MAX_FILE_SIZE_MB} MB
+                {isDragging
+                  ? "File PDF akan langsung dimuat"
+                  : `PDF • Ukuran file maksimal ${MAX_FILE_SIZE_MB} MB`}
               </span>
               <Input
                 ref={fileInputRef}

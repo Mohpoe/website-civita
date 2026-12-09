@@ -43,6 +43,8 @@ import {
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "cn";
+import { useFileDrop } from "@/lib/use-file-drop";
 
 const MAX_FILES = 10;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -97,6 +99,10 @@ export function ServiceOrderDialog({
 
   const price = service.prices[language] ?? service.price;
   const isBusy = isSubmitting;
+  const { isDragging, handlers } = useFileDrop(inputRef, {
+    multiple: true,
+    disabled: isBusy,
+  });
 
   // Snap.js dimuat hanya saat dialog dibuka. Tombol bayar baru aktif setelah
   // script benar-benar siap supaya pembayaran tidak pernah "setengah jalan".
@@ -482,12 +488,27 @@ export function ServiceOrderDialog({
                 {files.length < MAX_FILES ? (
                   <button
                     type="button"
+                    {...handlers}
                     disabled={isBusy}
                     onClick={() => inputRef.current?.click()}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/20 px-4 py-4 text-sm text-muted-foreground transition-colors hover:bg-muted/40 disabled:opacity-60"
+                    className={cn(
+                      "flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-4 text-sm transition-colors disabled:opacity-60",
+                      isDragging
+                        ? "border-ink bg-sage/25 text-ink ring-2 ring-ink/25"
+                        : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40",
+                    )}
                   >
                     <FileUpIcon className="size-5" />
-                    Unggah CV lama / portofolio
+                    <span className="flex flex-col items-center leading-tight">
+                      <span className="font-medium">
+                        {isDragging
+                          ? "Lepaskan file di sini"
+                          : "Seret file ke sini, atau klik untuk memilih"}
+                      </span>
+                      {!isDragging && (
+                        <span className="text-xs text-muted-foreground">CV lama / portofolio</span>
+                      )}
+                    </span>
                   </button>
                 ) : null}
 

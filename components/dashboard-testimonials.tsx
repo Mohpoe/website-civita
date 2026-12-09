@@ -42,6 +42,8 @@ import {
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
+import { cn } from "cn";
+import { useFileDrop } from "@/lib/use-file-drop";
 
 interface DashboardTestimonialsProps {
   testimonials: Testimonial[];
@@ -58,6 +60,10 @@ export default function DashboardTestimonials({ testimonials }: DashboardTestimo
   const [sortOrder, setSortOrder] = useState("0");
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: false,
+    disabled: isUploading,
+  });
 
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Testimonial | null>(null);
@@ -323,17 +329,31 @@ export default function DashboardTestimonials({ testimonials }: DashboardTestimo
                 <FieldLabel>Gambar testimoni</FieldLabel>
                 <button
                   type="button"
+                  {...handlers}
+                  disabled={isUploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex w-full items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:bg-muted/50"
+                  className={cn(
+                    "flex w-full items-center justify-center overflow-hidden rounded-lg border-2 border-dashed bg-muted/30 transition-colors",
+                    isDragging
+                      ? "border-ink bg-sage/25 ring-2 ring-ink/25"
+                      : "border-border hover:bg-muted/50",
+                  )}
                 >
                   {imageUrl ? (
-                    <Image
-                      src={imageUrl}
-                      alt="Pratinjau testimoni"
-                      width={400}
-                      height={500}
-                      className="max-h-64 w-auto object-contain"
-                    />
+                    <div className="relative">
+                      <Image
+                        src={imageUrl}
+                        alt="Pratinjau testimoni"
+                        width={400}
+                        height={500}
+                        className="max-h-64 w-auto object-contain"
+                      />
+                      {isDragging && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-paper/85 text-center text-sm font-semibold text-ink">
+                          Lepaskan file di sini
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <span className="flex flex-col items-center gap-2 px-6 py-12 text-sm text-muted-foreground">
                       {isUploading ? (
@@ -341,7 +361,11 @@ export default function DashboardTestimonials({ testimonials }: DashboardTestimo
                       ) : (
                         <ImagePlusIcon className="size-8" />
                       )}
-                      {isUploading ? "Mengunggah..." : "Klik untuk memilih gambar"}
+                      {isUploading
+                        ? "Mengunggah..."
+                        : isDragging
+                          ? "Lepaskan file di sini"
+                          : "Seret file ke sini, atau klik untuk memilih"}
                     </span>
                   )}
                 </button>

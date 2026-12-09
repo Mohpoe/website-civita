@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
+import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
 import {
   DndContext,
   KeyboardSensor,
@@ -188,6 +189,10 @@ export default function DashboardImageToPdf() {
   const [pageOrientation, setPageOrientation] = useState<PageOrientation>("portrait");
   const [outputFileName, setOutputFileName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDragging, handlers } = useFileDrop(fileInputRef, {
+    multiple: true,
+    disabled: isConverting,
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -451,15 +456,21 @@ export default function DashboardImageToPdf() {
         </CardHeader>
         <CardContent>
           <label
-            className="flex flex-col items-center justify-center py-6 sm:py-8 md:py-10 border-2 border-dashed border-input rounded-lg text-center hover:bg-muted transition-colors gap-2 sm:gap-3 cursor-pointer"
+            {...handlers}
+            className={cn(
+              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed py-6 text-center transition-colors sm:gap-3 sm:py-8 md:py-10",
+              fileDropActiveClass(isDragging),
+            )}
             onClick={() => fileInputRef.current?.click()}
           >
-            <PlusIcon className="h-7 w-7 sm:h-8 sm:w-8 text-muted-foreground" />
+            <PlusIcon className="h-7 w-7 text-muted-foreground sm:h-8 sm:w-8" />
             <span className="text-sm font-medium text-foreground">
-              Klik untuk memilih gambar
+              {isDragging ? "Lepaskan file di sini" : "Seret file ke sini, atau klik untuk memilih"}
             </span>
             <span className="text-xs text-muted-foreground">
-              JPG, JPEG, PNG • Maksimal {MAX_FILE_SIZE_MB} MB per file
+              {isDragging
+                ? "Gambar akan langsung ditambahkan ke daftar"
+                : `JPG, JPEG, PNG • Maksimal ${MAX_FILE_SIZE_MB} MB per file`}
             </span>
             <Input
               ref={fileInputRef}

@@ -4,11 +4,13 @@ import DashboardSnapshots from "@/components/dashboard-snapshots";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { deleteBlobFileAction, deleteProductAction, upsertProductAction } from "@/lib/actions/product";
 import { formatRupiah, isSupportedThumbnail, sanitizeFileName } from "@/lib/utils";
+import { useFileDrop } from "@/lib/use-file-drop";
+import { cn } from "cn";
 import { Category, Order, Product, ProductSnapshot } from "@/types/global";
 import { columnFilteringFeature, ColumnFiltersState, columnResizingFeature, columnSizingFeature, ColumnSizingState, columnVisibilityFeature, ColumnVisibilityState, createColumnHelper, createFilteredRowModel, createPaginatedRowModel, createSortedRowModel, filterFn_includesString, globalFilteringFeature, rowPaginationFeature, rowSortingFeature, sortFn_alphanumeric, sortFn_text, SortingState, tableFeatures, useTable } from "@tanstack/react-table";
 import { uploadPresigned } from "@vercel/blob/client";
 import { AlertCircleIcon, BadgeAlertIcon, BadgeCheckIcon, BadgeXIcon, ChevronDownIcon, ChevronFirstIcon, ChevronLastIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon, ChevronUpIcon, Columns3Icon, DownloadIcon, EyeIcon, FileTextIcon, GhostIcon, ImageIcon, MoreHorizontalIcon, PlusIcon, RefreshCcwIcon, Rows3Icon, SearchIcon, SlidersHorizontalIcon, SquarePenIcon, TagsIcon, Trash2Icon, UploadIcon } from "lucide-react";
-import { useActionState, useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle } from "./ui/alert-dialog";
 import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "./ui/attachment";
@@ -107,6 +109,17 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const productFileInputRef = useRef<HTMLInputElement>(null);
+  const imageDrop = useFileDrop(imageFileInputRef, {
+    multiple: false,
+    disabled: upsertIsPending || isUploadingFile,
+  });
+  const fileDrop = useFileDrop(productFileInputRef, {
+    multiple: false,
+    disabled: upsertIsPending || isUploadingFile,
+  });
   // Form state untuk mempertahankan input saat terjadi error (tidak direset)
   const [formData, setFormData] = useState<{
     title: string;
@@ -1174,7 +1187,13 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
                     // #region Thumbnail
                     <Field>
                       <FieldLabel htmlFor="imageFile">Gambar Pratinjau Produk <span className="text-destructive">*</span></FieldLabel>
-                      <div className="flex gap-4 items-start">
+                      <div
+                        {...imageDrop.handlers}
+                        className={cn(
+                          "-m-2 flex items-start gap-4 rounded-lg p-2 transition-colors",
+                          imageDrop.isDragging && "bg-sage/25 ring-2 ring-ink/25",
+                        )}
+                      >
                         <div className={`relative group flex items-center justify-center w-20 h-20 shrink-0 overflow-hidden rounded-xl transition-all ${!imagePreview ? "border-2 border-dashed border-muted-foreground/100" : "border-2 border-muted-foreground"} rounded-xl`}>
                           {imagePreview ? (
                             <img id={`preview-${productToUpdate?.id || "new"}`} src={imagePreview} className="w-full h-full object-cover" />
@@ -1187,16 +1206,26 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
                             <UploadIcon className="w-4 h-4" />
                             Ubah
                           </Label>
+                          {imageDrop.isDragging && (
+                            <span className="absolute inset-0 flex items-center justify-center bg-paper/90 text-center text-[10px] font-semibold text-ink">
+                              Lepaskan
+                            </span>
+                          )}
                         </div>
                         <div className="flex flex-col gap-2">
                           <div className="flex items-center gap-2">
 
-                            <Button type="button" variant="secondary" size="sm" onClick={() => document.getElementById("imageFile")?.click()}>
-                              {imagePreview ? "Ganti Gambar" : "Unggah Gambar"}
+                            <Button type="button" variant="secondary" size="sm" onClick={() => imageFileInputRef.current?.click()}>
+                              {imageDrop.isDragging
+                                ? "Lepaskan file di sini"
+                                : imagePreview
+                                  ? "Ganti Gambar"
+                                  : "Unggah Gambar"}
                             </Button>
 
                             <input type="hidden" name="oldImageUrl" value={productToUpdate?.image_url} required />
                             <input
+                              ref={imageFileInputRef}
                               disabled={upsertIsPending || isUploadingFile}
                               required={!productToUpdate}
                               id="imageFile"
@@ -1440,7 +1469,15 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
 
                       <Label
                         htmlFor="fileUrl"
-                        className={`flex justify-center space-x-4 rounded-md border border-input border-dashed px-6 py-10 transition-all duration-300 ${isUploadingFile ? 'opacity-50 pointer-events-none grayscale' : 'cursor-pointer hover:bg-muted-foreground/10'}`}
+                        {...fileDrop.handlers}
+                        className={cn(
+                          "flex justify-center space-x-4 rounded-md border border-dashed px-6 py-10 transition-all duration-300",
+                          isUploadingFile
+                            ? "border-input opacity-50 pointer-events-none grayscale"
+                            : fileDrop.isDragging
+                              ? "border-ink bg-sage/25 ring-2 ring-ink/25"
+                              : "border-input cursor-pointer hover:bg-muted-foreground/10",
+                        )}
                       >
                         <div className="flex sm:flex-row flex-col items-center gap-3 sm:gap-4 text-center">
                           <UploadIcon
@@ -1448,9 +1485,14 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
                             className="h-8 w-8 sm:h-6 sm:w-6 text-muted-foreground"
                           />
                           <div className="relative rounded-sm hover:underline hover:underline-offset-4">
-                            <span>Klik di sini untuk unggah file</span>
+                            <span>
+                              {fileDrop.isDragging
+                                ? "Lepaskan file di sini"
+                                : "Seret file ke sini, atau klik untuk memilih"}
+                            </span>
                             <div>
                               <Input
+                                ref={productFileInputRef}
                                 required={!productToUpdate && !selectedFile && !uploadedFileUrl}
                                 className="sr-only"
                                 id="fileUrl"
