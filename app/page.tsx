@@ -467,7 +467,7 @@ export default async function HomePage() {
               <SectionHeading
                 eyebrow="Alat pendukung"
                 title="Alat PDF gratis untuk melengkapi lamaran."
-                description="Gabung, pisah, kompres PDF, dan perkecil gambar langsung di peramban. Tanpa instalasi, file diproses di perangkatmu."
+                description="Gabung PDF &amp; gambar, pisah, kompres, dan perkecil gambar langsung di peramban. Tanpa instalasi, file diproses di perangkatmu."
                 className="max-w-2xl"
               />
               <span className="nb-sm inline-flex w-max items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink">

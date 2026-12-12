@@ -8,7 +8,7 @@ import { useSiteSettings } from "@/components/site-settings-provider"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
 import { ROUTES } from "@/lib/constants"
 import { useUser } from "@clerk/nextjs"
-import { BriefcaseBusinessIcon, FileDownIcon, FileImageIcon, FileTextIcon, FileType2Icon, Grid2X2PlusIcon, HelpCircleIcon, ImageDownIcon, ImagesIcon, InboxIcon, PackageIcon, PackagePlusIcon, ScissorsIcon, SettingsIcon, ShoppingBagIcon, SquareTextIcon, StarPlusIcon, TagPlusIcon, UsersIcon } from "lucide-react"
+import { BriefcaseBusinessIcon, CombineIcon, FileDownIcon, FileImageIcon, FileTextIcon, FileType2Icon, Grid2X2PlusIcon, HelpCircleIcon, ImageDownIcon, ImagesIcon, InboxIcon, PackageIcon, PackagePlusIcon, ScissorsIcon, SettingsIcon, ShoppingBagIcon, SquareTextIcon, StarPlusIcon, TagPlusIcon, UsersIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import * as React from "react"
@@ -184,6 +184,12 @@ export function AppSidebar({ hasNewProducts, ...props }: React.ComponentProps<ty
         name: "Image Compressor",
         url: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
         icon: <ImageDownIcon />,
+        external: true,
+      },
+      {
+        name: "PDF & Image Merger",
+        url: ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER,
+        icon: <CombineIcon />,
         external: true,
       },
     ],

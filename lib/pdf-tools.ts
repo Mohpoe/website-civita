@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileDown, FileImage, FileText, FileType2, ImageDown, Images, Scissors } from "lucide-react";
+import { Combine, FileDown, FileImage, FileText, FileType2, ImageDown, Images, Scissors } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 
 export type PdfTool = {
@@ -74,6 +74,15 @@ export const PDF_TOOLS: PdfTool[] = [
     description: "Kecilkan ukuran JPG, PNG, dan WebP dengan mengubah dimensi, kualitas, dan format secara nyata.",
     href: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
     icon: ImageDown,
+    accent: "orange",
+  },
+  {
+    id: "pdf-image-merger",
+    name: "PDF & Image Merger",
+    shortName: "Gabung PDF & Gambar",
+    description: "Satukan PDF dan gambar (JPG, PNG, WebP) menjadi satu dokumen dengan urutan yang bisa diatur.",
+    href: ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER,
+    icon: Combine,
     accent: "orange",
   },
 ];
