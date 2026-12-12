@@ -5,6 +5,7 @@ import { submitPdfToDocx } from "@/lib/pdf-to-word/adobe";
 import { deletePrivateBlob, readPrivateBlob } from "@/lib/pdf-to-word/blob";
 import { PDF_TO_WORD_CONFIG } from "@/lib/pdf-to-word/config";
 import { getIdentity } from "@/lib/pdf-to-word/identity";
+import { limitsForTier } from "@/lib/pdf-tool-limits";
 import { claimRefund, getJob, saveJob, updateJob } from "@/lib/pdf-to-word/jobs";
 import {
   PdfPasswordRequiredError,
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
     };
 
     const identity = await getIdentity();
+    const limits = limitsForTier(identity.kind);
+    const maxFileBytes = limits.pdfToWordMaxMb * 1024 * 1024;
     const pathname = body.pathname ?? "";
     const fileName = (body.fileName ?? "").trim().slice(0, 200);
 
@@ -79,12 +82,12 @@ export async function POST(request: Request) {
     try {
       const { buffer } = await readPrivateBlob(pathname);
 
-      if (buffer.length > PDF_TO_WORD_CONFIG.maxFileBytes) {
+      if (buffer.length > maxFileBytes) {
         await deletePrivateBlob(pathname);
         await releaseClaim();
         return NextResponse.json(
           {
-            error: `Ukuran file melebihi batas ${PDF_TO_WORD_CONFIG.maxFileMb} MB.`,
+            error: `Ukuran file melebihi batas ${limits.pdfToWordMaxMb} MB.`,
           },
           { status: 400 },
         );
@@ -118,12 +121,12 @@ export async function POST(request: Request) {
         );
       }
 
-      if (pages > PDF_TO_WORD_CONFIG.maxPages) {
+      if (pages > limits.pdfToWordMaxPages) {
         await deletePrivateBlob(pathname);
         await releaseClaim();
         return NextResponse.json(
           {
-            error: `Dokumen ${pages} halaman. Batas maksimal ${PDF_TO_WORD_CONFIG.maxPages} halaman per konversi.`,
+            error: `Dokumen ${pages} halaman. Batas maksimal ${limits.pdfToWordMaxPages} halaman per konversi.`,
           },
           { status: 400 },
         );

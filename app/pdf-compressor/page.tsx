@@ -1,8 +1,10 @@
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import DashboardPdfCompressor from "@/components/pdf-compressor-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 import { FileDownIcon } from "lucide-react";
 
@@ -13,7 +15,9 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_COMPRESSOR,
 });
 
-export default function PdfCompressorPage() {
+export default async function PdfCompressorPage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -31,13 +35,14 @@ export default function PdfCompressorPage() {
               diproses di perangkat Anda.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfCompressor />
+            <DashboardPdfCompressor limits={limits} />
           </div>
           <PdfToolGuide
             toolName="PDF Compressor"
             steps={[
-              "Klik area unggah lalu pilih satu file PDF. Ukuran maksimal 100 MB per file.",
+              "Klik area unggah lalu pilih satu file PDF. Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Pilih preset kompresi: Ekstrim untuk file paling kecil, Direkomendasikan untuk keseimbangan, atau Kustom untuk mengatur kualitas sendiri.",
               "Klik tombol Kompres PDF dan tunggu proses selesai. Semua berjalan di browser Anda.",
               "Bandingkan ukuran sebelum dan sesudah, lalu unduh file PDF hasil kompresi.",
@@ -46,7 +51,7 @@ export default function PdfCompressorPage() {
               {
                 question: "Berapa ukuran file PDF maksimal yang bisa dikompres?",
                 answer:
-                  "Maksimal 100 MB per file. Karena diproses di browser, file yang sangat besar bisa memakan waktu lebih lama tergantung perangkat Anda.",
+                  "Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah). Karena diproses di browser, file yang sangat besar bisa memakan waktu lebih lama tergantung perangkat Anda.",
               },
               {
                 question: "Apakah file PDF saya diunggah ke server?",

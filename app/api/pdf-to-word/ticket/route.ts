@@ -55,6 +55,7 @@ export async function POST(request: Request) {
       {
         ownerKind: identity.ownerKind,
         ownerId: identity.ownerId,
+        tier: identity.kind,
         createdAt: Date.now(),
       },
       { ex: PDF_TO_WORD_CONFIG.ticketTtlSeconds },

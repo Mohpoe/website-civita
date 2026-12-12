@@ -1,8 +1,10 @@
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import DashboardPdfToImage from "@/components/pdf-to-image-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 import { FileImageIcon } from "lucide-react";
 
@@ -13,7 +15,9 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_TO_IMAGE,
 });
 
-export default function PdfToImagePage() {
+export default async function PdfToImagePage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -31,13 +35,14 @@ export default function PdfToImagePage() {
               tinggi. Semua diproses di perangkat Anda.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfToImage />
+            <DashboardPdfToImage limits={limits} />
           </div>
           <PdfToolGuide
             toolName="PDF to Image"
             steps={[
-              "Klik area unggah lalu pilih satu file PDF. Ukuran maksimal 100 MB.",
+              "Klik area unggah lalu pilih satu file PDF. Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Pilih halaman yang ingin diubah: semua halaman, rentang halaman, atau halaman tertentu.",
               "Tentukan format gambar (JPG atau PNG), kualitas JPG, dan skala resolusi 1x sampai 3x.",
               "Klik tombol konversi, lalu unduh gambar satu per satu atau sekaligus dalam file ZIP.",

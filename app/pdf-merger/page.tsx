@@ -1,8 +1,10 @@
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import DashboardPdfMerger from "@/components/pdf-merger-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 import { FileTextIcon } from "lucide-react";
 
@@ -13,7 +15,9 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_MERGER,
 });
 
-export default function PdfMergerPage() {
+export default async function PdfMergerPage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -31,13 +35,14 @@ export default function PdfMergerPage() {
               keinginan. Semua diproses di perangkat Anda.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfMerger />
+            <DashboardPdfMerger limits={limits} />
           </div>
           <PdfToolGuide
             toolName="PDF Merger"
             steps={[
-              "Klik area unggah lalu pilih minimal 2 file PDF. Maksimal 20 file dengan ukuran 50 MB per file.",
+              "Klik area unggah lalu pilih minimal 2 file PDF. Batas jumlah file dan ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Atur urutan file dengan tombol naik/turun. Urutan ini menentukan urutan halaman pada hasil gabungan.",
               "Pilih ukuran halaman hasil. Default-nya Seragam A4 Portrait agar semua halaman rapi; pilih Asli bila ingin mempertahankan ukuran tiap halaman.",
               "Klik tombol Gabung PDF dan tunggu proses selesai. Semua berjalan di browser Anda.",
@@ -47,7 +52,7 @@ export default function PdfMergerPage() {
               {
                 question: "Berapa jumlah file yang bisa digabung sekaligus?",
                 answer:
-                  "Minimal 2 dan maksimal 20 file PDF, dengan ukuran maksimal 50 MB per file.",
+                  "Minimal 2 file PDF. Jumlah dan ukuran maksimal mengikuti tingkat akunmu — batas yang berlaku tampil di atas kotak unggah.",
               },
               {
                 question: "Apakah urutan file bisa diubah sebelum digabung?",

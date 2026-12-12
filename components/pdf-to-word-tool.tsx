@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUTES } from "@/lib/constants";
 import { PDF_TO_WORD_CONFIG } from "@/lib/pdf-to-word/config";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import type { PdfToWordQuotaInfo } from "@/lib/pdf-to-word/types";
 
 type TurnstileApi = {
@@ -79,7 +80,8 @@ function formatBytes(bytes: number): string {
   return `${Number.parseFloat((bytes / 1024 ** index).toFixed(1))} ${units[index]}`;
 }
 
-export default function PdfToWordTool() {
+export default function PdfToWordTool({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.pdfToWordMaxMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -237,9 +239,9 @@ export default function PdfToWordTool() {
       return;
     }
 
-    if (selected.size > PDF_TO_WORD_CONFIG.maxFileBytes) {
+    if (selected.size > maxFileBytes) {
       setError(
-        `Ukuran file ${formatBytes(selected.size)}. Maksimal ${PDF_TO_WORD_CONFIG.maxFileMb} MB.`,
+        `Ukuran file ${formatBytes(selected.size)}. Maksimal ${limits.pdfToWordMaxMb} MB.`,
       );
       event.target.value = "";
       return;
@@ -264,9 +266,9 @@ export default function PdfToWordTool() {
 
       setPageCount(pdf.numPages);
 
-      if (pdf.numPages > PDF_TO_WORD_CONFIG.maxPages) {
+      if (pdf.numPages > limits.pdfToWordMaxPages) {
         setError(
-          `Dokumen ${pdf.numPages} halaman. Batas maksimal ${PDF_TO_WORD_CONFIG.maxPages} halaman per konversi.`,
+          `Dokumen ${pdf.numPages} halaman. Batas maksimal ${limits.pdfToWordMaxPages} halaman per konversi.`,
         );
       }
     } catch {
@@ -280,9 +282,9 @@ export default function PdfToWordTool() {
   const handleConvert = async () => {
     if (!file || !pageCount) return;
 
-    if (pageCount > PDF_TO_WORD_CONFIG.maxPages) {
+    if (pageCount > limits.pdfToWordMaxPages) {
       setError(
-        `Dokumen ${pageCount} halaman. Batas maksimal ${PDF_TO_WORD_CONFIG.maxPages} halaman.`,
+        `Dokumen ${pageCount} halaman. Batas maksimal ${limits.pdfToWordMaxPages} halaman.`,
       );
       return;
     }
@@ -440,8 +442,8 @@ export default function PdfToWordTool() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {PDF_TO_WORD_CONFIG.maxFileMb} MB dan{" "}
-          {PDF_TO_WORD_CONFIG.maxPages} halaman per konversi.
+          Maksimal {limits.pdfToWordMaxMb} MB dan{" "}
+          {limits.pdfToWordMaxPages} halaman per konversi.
         </p>
         <Button
           type="button"
@@ -474,7 +476,7 @@ export default function PdfToWordTool() {
             <p className="mt-1 text-xs text-muted-foreground">
               {isDragging
                 ? "File PDF akan langsung dimuat"
-                : `PDF • Maksimal ${PDF_TO_WORD_CONFIG.maxFileMb} MB • ${PDF_TO_WORD_CONFIG.maxPages} halaman • 1 file`}
+                : `PDF • Maksimal ${limits.pdfToWordMaxMb} MB • ${limits.pdfToWordMaxPages} halaman • 1 file`}
             </p>
           </div>
           <input
@@ -610,7 +612,7 @@ export default function PdfToWordTool() {
               isBusy ||
               phase === "reading" ||
               !pageCount ||
-              pageCount > PDF_TO_WORD_CONFIG.maxPages ||
+              pageCount > limits.pdfToWordMaxPages ||
               !turnstileToken ||
               quotaBlocked
             }

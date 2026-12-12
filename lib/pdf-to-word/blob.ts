@@ -1,5 +1,4 @@
 import { del, get, issueSignedToken, put } from "@vercel/blob";
-import { PDF_TO_WORD_CONFIG } from "./config";
 
 function getToken(): string {
   const token = process.env.PRIVATE_BLOB_READ_WRITE_TOKEN;
@@ -62,7 +61,10 @@ export async function deletePrivateBlob(pathname: string): Promise<void> {
  * Di Vercel, OIDC dipakai lebih dulu. Saat pengembangan lokal OIDC sering
  * kedaluwarsa, jadi read-write token dipakai sebagai fallback.
  */
-export async function issueUploadToken(pathname: string) {
+export async function issueUploadToken(
+  pathname: string,
+  maximumSizeInBytes: number,
+) {
   const common: Omit<
     Parameters<typeof issueSignedToken>[0],
     "token" | "storeId" | "oidcToken"
@@ -70,7 +72,7 @@ export async function issueUploadToken(pathname: string) {
     pathname,
     operations: ["put"],
     allowedContentTypes: ["application/pdf"],
-    maximumSizeInBytes: PDF_TO_WORD_CONFIG.maxFileBytes,
+    maximumSizeInBytes,
     validUntil: Date.now() + 10 * 60 * 1000,
   };
 

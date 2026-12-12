@@ -26,11 +26,9 @@ import {
 } from "lucide-react";
 import { compressPdf, type CompressionMethod } from "@/lib/pdf-compressor";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
-
-const MAX_FILE_SIZE_MB = 100;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface CompressionPreset {
   id: "extreme" | "recommended" | "balanced" | "low" | "custom";
@@ -80,7 +78,8 @@ function formatBytes(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
-export default function DashboardPdfCompressor() {
+export default function DashboardPdfCompressor({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);
   const [compressedBlob, setCompressedBlob] = useState<Blob | null>(null);
@@ -115,10 +114,10 @@ export default function DashboardPdfCompressor() {
       return;
     }
 
-    if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
+    if (selectedFile.size > maxFileBytes) {
       toast.add({
         type: "error",
-        description: `File terlalu besar. Maksimal ${MAX_FILE_SIZE_MB} MB.`,
+        description: `File terlalu besar. Maksimal ${limits.maxPdfMb} MB.`,
         priority: "high",
       });
       e.target.value = "";
@@ -219,7 +218,7 @@ export default function DashboardPdfCompressor() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILE_SIZE_MB} MB per file.
+          Maksimal {limits.maxPdfMb} MB per file.
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -258,7 +257,7 @@ export default function DashboardPdfCompressor() {
               <span className="text-xs text-muted-foreground">
                 {isDragging
                   ? "File PDF akan langsung dimuat"
-                  : `PDF • Ukuran file maksimal ${MAX_FILE_SIZE_MB} MB`}
+                  : `PDF • Ukuran file maksimal ${limits.maxPdfMb} MB`}
               </span>
               <Input
                 ref={fileInputRef}

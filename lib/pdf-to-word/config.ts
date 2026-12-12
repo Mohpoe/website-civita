@@ -1,15 +1,11 @@
 /**
  * Batas dan kuota tool PDF ke Word.
  *
- * Nilai ini sengaja dikumpulkan di satu tempat supaya mudah disesuaikan tanpa
- * menyentuh route atau komponen UI.
+ * Batas ukuran file & jumlah halaman kini mengikuti tingkat pengguna dan
+ * didefinisikan di `lib/pdf-tool-limits.ts`. Nilai di sini hanya untuk hal
+ * teknis yang sama di semua tingkat.
  */
 export const PDF_TO_WORD_CONFIG = {
-  /** Ukuran maksimal satu file PDF. */
-  maxFileBytes: 10 * 1024 * 1024,
-  maxFileMb: 10,
-  /** Jumlah halaman maksimal yang boleh dikonversi. */
-  maxPages: 20,
   /** Prefix semua blob milik tool ini. */
   blobPrefix: "pdf-to-word",
   /** Umur file hasil di Blob sebelum disapu cron (selaras dengan TTL job). */

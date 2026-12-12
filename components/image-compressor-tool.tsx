@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import JSZip from "jszip";
 import {
   DownloadIcon,
@@ -26,9 +27,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const MAX_FILES = 20;
-const MAX_FILE_SIZE_MB = 20;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 const MIN_QUALITY = 10;
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -474,7 +472,8 @@ function ImageRow({ item, onUpdate, onRemove, onDownload }: ImageRowProps) {
   );
 }
 
-export default function ImageCompressorTool() {
+export default function ImageCompressorTool({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxImageMb * 1024 * 1024;
   const [items, setItems] = useState<ImageItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processedCount, setProcessedCount] = useState(0);
@@ -521,10 +520,10 @@ export default function ImageCompressorTool() {
     event.target.value = "";
     if (selected.length === 0) return;
 
-    if (items.length + selected.length > MAX_FILES) {
+    if (items.length + selected.length > limits.maxFiles) {
       toast.add({
         type: "error",
-        description: `Maksimal ${MAX_FILES} gambar per proses. Sudah ada ${items.length} gambar.`,
+        description: `Maksimal ${limits.maxFiles} gambar per proses. Sudah ada ${items.length} gambar.`,
         priority: "high",
       });
       return;
@@ -546,10 +545,10 @@ export default function ImageCompressorTool() {
         continue;
       }
 
-      if (file.size > MAX_FILE_SIZE_BYTES) {
+      if (file.size > maxFileBytes) {
         toast.add({
           type: "error",
-          description: `"${file.name}" melebihi ${MAX_FILE_SIZE_MB} MB.`,
+          description: `"${file.name}" melebihi ${limits.maxImageMb} MB.`,
           priority: "high",
         });
         continue;
@@ -762,7 +761,7 @@ export default function ImageCompressorTool() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILES} gambar, {MAX_FILE_SIZE_MB} MB per file. Semua diproses di perangkat Anda.
+          Maksimal {limits.maxFiles} gambar, {limits.maxImageMb} MB per file. Semua diproses di perangkat Anda.
         </p>
         <Button
           type="button"
@@ -782,7 +781,7 @@ export default function ImageCompressorTool() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-normal">Pilih Gambar</CardTitle>
           <CardDescription>
-            {items.length} / {MAX_FILES} file
+            {items.length} / {limits.maxFiles} file
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -801,7 +800,7 @@ export default function ImageCompressorTool() {
             <span className="text-xs text-muted-foreground">
               {isDragging
                 ? "Gambar akan langsung ditambahkan ke daftar"
-                : `JPG, PNG, WebP • Maksimal ${MAX_FILE_SIZE_MB} MB per file`}
+                : `JPG, PNG, WebP • Maksimal ${limits.maxImageMb} MB per file`}
             </span>
             <Input
               ref={fileInputRef}

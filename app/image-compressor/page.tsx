@@ -1,8 +1,10 @@
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import { PublicPageShell } from "@/components/public-page-shell";
 import ImageCompressorTool from "@/components/image-compressor-tool";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 import { ImageDownIcon } from "lucide-react";
 
@@ -13,7 +15,9 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
 });
 
-export default function ImageCompressorPage() {
+export default async function ImageCompressorPage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -32,13 +36,14 @@ export default function ImageCompressorPage() {
               tanpa diunggah ke server.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <ImageCompressorTool />
+            <ImageCompressorTool limits={limits} />
           </div>
           <PdfToolGuide
             toolName="Image Compressor"
             steps={[
-              "Klik area unggah lalu pilih gambar JPG, PNG, atau WebP. Kamu bisa menambahkan hingga 20 gambar sekaligus.",
+              "Klik area unggah lalu pilih gambar JPG, PNG, atau WebP. Batas jumlah gambar mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Atur format output, ukuran (asli, skala persen, atau lebar × tinggi), dan kualitas untuk tiap gambar. Gunakan panel \"Atur Semua Sekaligus\" untuk menerapkan pengaturan yang sama ke seluruh gambar.",
               "Klik tombol Kompres Gambar. Setiap gambar di-encode ulang di browser sesuai pengaturanmu.",
               "Bandingkan ukuran sebelum dan sesudah, lalu unduh satu per satu atau semua sekaligus dalam satu file ZIP.",
@@ -67,7 +72,7 @@ export default function ImageCompressorPage() {
               {
                 question: "Berapa ukuran dan jumlah gambar maksimal?",
                 answer:
-                  "Hingga 20 gambar per proses dengan ukuran maksimal 20 MB per gambar. Format yang didukung: JPG, JPEG, PNG, dan WebP.",
+                  "Batas jumlah gambar dan ukuran mengikuti tingkat akunmu; batas yang berlaku tampil di atas kotak unggah. Format yang didukung: JPG, JPEG, PNG, dan WebP.",
               },
               {
                 question: "Bisakah mengunduh semua hasil sekaligus?",

@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import {
   DndContext,
   KeyboardSensor,
@@ -47,10 +48,6 @@ import {
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { useRef, useState } from "react";
-
-const MAX_FILES = 20;
-const MAX_FILE_SIZE_MB = 50;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/jpg", "image/png"];
 const ACCEPTED_EXTENSIONS = [".jpg", ".jpeg", ".png"];
@@ -181,7 +178,8 @@ function SortableImageItem({
   );
 }
 
-export default function DashboardImageToPdf() {
+export default function DashboardImageToPdf({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxImageMb * 1024 * 1024;
   const [images, setImages] = useState<ImageFileItem[]>([]);
   const [isConverting, setIsConverting] = useState(false);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
@@ -208,10 +206,10 @@ export default function DashboardImageToPdf() {
     e.target.value = "";
     if (!selectedFiles.length) return;
 
-    if (images.length + selectedFiles.length > MAX_FILES) {
+    if (images.length + selectedFiles.length > limits.maxFiles) {
       toast.add({
         type: "error",
-        description: `Maksimal ${MAX_FILES} file. Sudah ada ${images.length} file.`,
+        description: `Maksimal ${limits.maxFiles} file. Sudah ada ${images.length} file.`,
         priority: "high",
       });
       return;
@@ -231,10 +229,10 @@ export default function DashboardImageToPdf() {
         });
         continue;
       }
-      if (file.size > MAX_FILE_SIZE_BYTES) {
+      if (file.size > maxFileBytes) {
         toast.add({
           type: "error",
-          description: `"${file.name}" melebihi ${MAX_FILE_SIZE_MB} MB.`,
+          description: `"${file.name}" melebihi ${limits.maxImageMb} MB.`,
           priority: "high",
         });
         continue;
@@ -429,7 +427,7 @@ export default function DashboardImageToPdf() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILES} gambar, {MAX_FILE_SIZE_MB} MB per file.
+          Maksimal {limits.maxFiles} gambar, {limits.maxImageMb} MB per file.
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -451,7 +449,7 @@ export default function DashboardImageToPdf() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-normal">Pilih Gambar</CardTitle>
           <CardDescription>
-            {images.length} / {MAX_FILES} file
+            {images.length} / {limits.maxFiles} file
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -470,7 +468,7 @@ export default function DashboardImageToPdf() {
             <span className="text-xs text-muted-foreground">
               {isDragging
                 ? "Gambar akan langsung ditambahkan ke daftar"
-                : `JPG, JPEG, PNG • Maksimal ${MAX_FILE_SIZE_MB} MB per file`}
+                : `JPG, JPEG, PNG • Maksimal ${limits.maxImageMb} MB per file`}
             </span>
             <Input
               ref={fileInputRef}

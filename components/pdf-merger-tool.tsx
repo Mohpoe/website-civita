@@ -19,6 +19,7 @@ import {
   type PageSizeMode,
 } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import { cn } from "cn";
 import {
   DndContext,
@@ -52,10 +53,6 @@ import {
 import { PDFDocument } from "pdf-lib";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
-
-const MAX_FILES = 20;
-const MAX_FILE_SIZE_MB = 50;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface PdfFileItem {
   id: string;
@@ -175,7 +172,8 @@ function SortableFileItem({
   );
 }
 
-export default function DashboardPdfMerger() {
+export default function DashboardPdfMerger({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [isMerging, setIsMerging] = useState(false);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
@@ -203,10 +201,10 @@ export default function DashboardPdfMerger() {
     e.target.value = "";
     if (!selectedFiles.length) return;
 
-    if (files.length + selectedFiles.length > MAX_FILES) {
+    if (files.length + selectedFiles.length > limits.maxFiles) {
       toast.add({
         type: "error",
-        description: `Maksimal ${MAX_FILES} file. Sudah ada ${files.length} file.`,
+        description: `Maksimal ${limits.maxFiles} file. Sudah ada ${files.length} file.`,
         priority: "high",
       });
       e.target.value = "";
@@ -224,10 +222,10 @@ export default function DashboardPdfMerger() {
         });
         continue;
       }
-      if (file.size > MAX_FILE_SIZE_BYTES) {
+      if (file.size > maxFileBytes) {
         toast.add({
           type: "error",
-          description: `"${file.name}" melebihi ${MAX_FILE_SIZE_MB} MB.`,
+          description: `"${file.name}" melebihi ${limits.maxPdfMb} MB.`,
           priority: "high",
         });
         continue;
@@ -375,7 +373,7 @@ export default function DashboardPdfMerger() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILES} file, {MAX_FILE_SIZE_MB} MB per file. Urutkan
+          Maksimal {limits.maxFiles} file, {limits.maxPdfMb} MB per file. Urutkan
           dengan tombol panah atau seret ikon di sisi kiri.
         </p>
         <div className="flex items-center gap-2">
@@ -399,7 +397,7 @@ export default function DashboardPdfMerger() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-normal">Pilih File PDF</CardTitle>
           <CardDescription>
-            {files.length} / {MAX_FILES} file
+            {files.length} / {limits.maxFiles} file
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -418,7 +416,7 @@ export default function DashboardPdfMerger() {
             <span className="text-xs text-muted-foreground">
               {isDragging
                 ? "File PDF akan langsung ditambahkan ke daftar"
-                : `PDF • Maksimal ${MAX_FILE_SIZE_MB} MB per file`}
+                : `PDF • Maksimal ${limits.maxPdfMb} MB per file`}
             </span>
             <Input
               ref={fileInputRef}

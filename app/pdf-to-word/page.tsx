@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { FileType2Icon } from "lucide-react";
 import PdfToWordTool from "@/components/pdf-to-word-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -16,7 +18,9 @@ export const metadata: Metadata = createPageMetadata({
   ogDescription: "Konversi PDF ke Word yang rapi dan bisa diedit.",
 });
 
-export default function PdfToWordPage() {
+export default async function PdfToWordPage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -34,13 +38,14 @@ export default function PdfToWordPage() {
               dan gambar dipertahankan sebisa mungkin.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} kind="pdf-to-word" />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <PdfToWordTool />
+            <PdfToWordTool limits={limits} />
           </div>
           <PdfToolGuide
             toolName="PDF to Word"
             steps={[
-              "Klik area unggah lalu pilih satu file PDF. Maksimal 10 MB dan 20 halaman per konversi.",
+              "Klik area unggah lalu pilih satu file PDF. Batas ukuran dan halaman mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Selesaikan cek keamanan Cloudflare Turnstile yang muncul di bawah nama file.",
               "Klik tombol konversi dan tunggu proses selesai. Konversi dijalankan di server agar tata letak lebih akurat.",
               "Unduh file Word (.docx) hasil konversi sebelum tautannya kedaluwarsa.",
@@ -49,7 +54,7 @@ export default function PdfToWordPage() {
               {
                 question: "Berapa batas ukuran dan jumlah halaman PDF?",
                 answer:
-                  "Maksimal 10 MB, 20 halaman, dan satu file per konversi. Dokumen yang lebih besar perlu dipecah terlebih dahulu dengan PDF Splitter.",
+                  "Batas ukuran dan jumlah halaman mengikuti tingkat akunmu: tamu 5 MB/10 halaman, pengguna 10 MB/20 halaman, pembeli 20 MB/50 halaman, dan staf 50 MB/100 halaman. Satu file per konversi; dokumen yang lebih besar perlu dipecah dulu dengan PDF Splitter.",
               },
               {
                 question: "Mengapa ada cek keamanan sebelum konversi?",

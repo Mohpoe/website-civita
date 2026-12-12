@@ -2,11 +2,11 @@ import { currentUser } from "@clerk/nextjs/server";
 import { cookies, headers } from "next/headers";
 import { createHash, randomUUID } from "node:crypto";
 import { getPrimaryEmail } from "@/lib/auth";
-import { sql } from "@/lib/utils";
+import { hasSuccessfulTransaction, isStaffRole, type PdfToolTier } from "@/lib/pdf-tool-limits";
 import { PDF_TO_WORD_GUEST_COOKIE } from "./config";
 
 export type PdfToWordIdentity = {
-  kind: "admin" | "buyer" | "user" | "guest";
+  kind: PdfToolTier;
   ownerKind: "guest" | "user";
   ownerId: string;
   ip: string;
@@ -45,27 +45,11 @@ export async function getIdentity(): Promise<PdfToWordIdentity> {
 
   if (user) {
     const role = user.publicMetadata.role as string | undefined;
-    const isAdmin = role === "admin" || role === "superadmin";
-    let kind: PdfToWordIdentity["kind"] = isAdmin ? "admin" : "user";
+    const isAdmin = isStaffRole(role);
+    let kind: PdfToolTier = isAdmin ? "admin" : "user";
 
     if (!isAdmin) {
-      try {
-        const rows = (await sql`
-          SELECT 1 AS purchased
-          FROM orders
-          WHERE user_id = ${user.id} AND status = 'success'
-          LIMIT 1
-        `) as { purchased: number }[];
-
-        if (rows.length > 0) kind = "buyer";
-      } catch (error) {
-        // Kalau database sedang bermasalah, jangan turunkan hak user yang sudah
-        // membeli; cukup catat dan lanjut dengan kuota user biasa.
-        console.warn(
-          "[pdf-to-word] gagal memeriksa status pembeli:",
-          (error as Error).message,
-        );
-      }
+      if (await hasSuccessfulTransaction(user.id)) kind = "buyer";
     }
 
     return {

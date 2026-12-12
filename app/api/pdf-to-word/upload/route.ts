@@ -4,7 +4,7 @@ import {
 } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { issueUploadToken } from "@/lib/pdf-to-word/blob";
-import { PDF_TO_WORD_CONFIG } from "@/lib/pdf-to-word/config";
+import { limitsForTier, type PdfToolTier } from "@/lib/pdf-tool-limits";
 import { getRedis } from "@/lib/pdf-to-word/redis";
 
 export const runtime = "nodejs";
@@ -13,6 +13,7 @@ export const maxDuration = 30;
 type UploadTicket = {
   ownerKind: "guest" | "user";
   ownerId: string;
+  tier: PdfToolTier;
   createdAt: number;
 };
 
@@ -46,13 +47,15 @@ export async function POST(request: Request) {
         // Tiket hanya boleh dipakai sekali.
         await redis.del(ticketKey);
 
-        const token = await issueUploadToken(pathname);
+        const limits = limitsForTier(ticket.tier ?? "guest");
+        const maxBytes = limits.pdfToWordMaxMb * 1024 * 1024;
+        const token = await issueUploadToken(pathname, maxBytes);
 
         return {
           token,
           urlOptions: {
             allowedContentTypes: ["application/pdf"],
-            maximumSizeInBytes: PDF_TO_WORD_CONFIG.maxFileBytes,
+            maximumSizeInBytes: maxBytes,
             addRandomSuffix: false,
             allowOverwrite: false,
           },

@@ -17,6 +17,7 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { PAGE_SIZE_OPTIONS, appendPagesWithSize, getVisualPageSize, type PageSizeMode } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import JSZip from "jszip";
 import {
   ArchiveIcon,
@@ -39,9 +40,6 @@ if (typeof window !== "undefined") {
     import.meta.url
   ).toString();
 }
-
-const MAX_FILE_SIZE_MB = 100;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 type SplitMode = "all" | "range" | "custom";
 
@@ -93,7 +91,8 @@ function parsePageSelection(input: string, totalPages: number): number[] {
   return pages;
 }
 
-export default function DashboardPdfSplitter() {
+export default function DashboardPdfSplitter({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [totalPages, setTotalPages] = useState(0);
@@ -127,10 +126,10 @@ export default function DashboardPdfSplitter() {
       return;
     }
 
-    if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
+    if (selectedFile.size > maxFileBytes) {
       toast.add({
         type: "error",
-        description: `File terlalu besar. Maksimal ${MAX_FILE_SIZE_MB} MB.`,
+        description: `File terlalu besar. Maksimal ${limits.maxPdfMb} MB.`,
         priority: "high",
       });
       e.target.value = "";
@@ -374,7 +373,7 @@ export default function DashboardPdfSplitter() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILE_SIZE_MB} MB per file.
+          Maksimal {limits.maxPdfMb} MB per file.
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -397,7 +396,7 @@ export default function DashboardPdfSplitter() {
           <CardHeader>
             <CardTitle className="text-sm font-normal">Pilih File PDF</CardTitle>
             <CardDescription>
-              Maksimal {MAX_FILE_SIZE_MB} MB per file
+              Maksimal {limits.maxPdfMb} MB per file
             </CardDescription>
           </CardHeader>
           <CardContent>

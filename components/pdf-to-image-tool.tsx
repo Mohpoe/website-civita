@@ -17,6 +17,7 @@ import { Slider } from "@/components/ui/slider";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import JSZip from "jszip";
 import {
   ArchiveIcon,
@@ -38,9 +39,6 @@ if (typeof window !== "undefined") {
     import.meta.url
   ).toString();
 }
-
-const MAX_FILE_SIZE_MB = 100;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 type ImageFormat = "jpg" | "png";
 type ScaleOption = 1 | 1.5 | 2 | 2.5 | 3;
@@ -93,7 +91,8 @@ function parsePageNumbers(input: string, totalPages: number): number[] {
   return Array.from(pages).sort((a, b) => a - b);
 }
 
-export default function DashboardPdfToImage() {
+export default function DashboardPdfToImage({ limits }: { limits: PdfToolLimits }) {
+  const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [isConverting, setIsConverting] = useState(false);
   const [convertedImages, setConvertedImages] = useState<ConvertedImage[]>([]);
@@ -125,10 +124,10 @@ export default function DashboardPdfToImage() {
       return;
     }
 
-    if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
+    if (selectedFile.size > maxFileBytes) {
       toast.add({
         type: "error",
-        description: `File terlalu besar. Maksimal ${MAX_FILE_SIZE_MB} MB.`,
+        description: `File terlalu besar. Maksimal ${limits.maxPdfMb} MB.`,
         priority: "high",
       });
       e.target.value = "";
@@ -368,7 +367,7 @@ export default function DashboardPdfToImage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILE_SIZE_MB} MB per file.
+          Maksimal {limits.maxPdfMb} MB per file.
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -407,7 +406,7 @@ export default function DashboardPdfToImage() {
               <span className="text-xs text-muted-foreground">
                 {isDragging
                   ? "File PDF akan langsung dimuat"
-                  : `PDF • Ukuran file maksimal ${MAX_FILE_SIZE_MB} MB`}
+                  : `PDF • Ukuran file maksimal ${limits.maxPdfMb} MB`}
               </span>
               <Input
                 ref={fileInputRef}

@@ -1,8 +1,10 @@
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
+import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import DashboardPdfSplitter from "@/components/pdf-splitter-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
+import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
 import { createPageMetadata } from "@/lib/seo";
 import { ScissorsIcon } from "lucide-react";
 
@@ -13,7 +15,9 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_SPLITTER,
 });
 
-export default function PdfSplitterPage() {
+export default async function PdfSplitterPage() {
+  const limits = await getPdfToolLimits();
+
   return (
     <PublicPageShell>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
@@ -31,13 +35,14 @@ export default function PdfSplitterPage() {
               atau halaman pilihan. Semua diproses di perangkat Anda.
             </p>
           </header>
+          <PdfToolLimitHint limits={limits} />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfSplitter />
+            <DashboardPdfSplitter limits={limits} />
           </div>
           <PdfToolGuide
             toolName="PDF Splitter"
             steps={[
-              "Klik area unggah lalu pilih satu file PDF. Ukuran maksimal 100 MB.",
+              "Klik area unggah lalu pilih satu file PDF. Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Pilih mode pemisahan: semua halaman, rentang halaman, atau halaman tertentu.",
               "Untuk halaman tertentu, tulis nomor halaman dengan format seperti 2, 3-6, 8, lalu pilih gabung jadi satu PDF atau pisah per halaman.",
               "Bila hasilnya berupa gabungan beberapa halaman, pilih ukuran halaman hasil agar semua halaman seragam. Lalu klik tombol Pisahkan PDF dan unduh hasilnya satu per satu atau sekaligus dalam file ZIP.",
@@ -45,7 +50,7 @@ export default function PdfSplitterPage() {
             faqs={[
               {
                 question: "Berapa ukuran file PDF maksimal yang bisa dipisah?",
-                answer: "Maksimal 100 MB per file.",
+                answer: "Batas ukuran mengikuti tingkat akunmu; batas yang berlaku tampil di atas kotak unggah.",
               },
               {
                 question: "Bagaimana cara memilih halaman tertentu?",

@@ -22,6 +22,7 @@ import {
   type PageSizeMode,
 } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
+import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
 import { cn } from "cn";
 import {
   DndContext,
@@ -54,12 +55,6 @@ import {
 } from "lucide-react";
 import { PDFDocument, type PDFImage } from "pdf-lib";
 import { useRef, useState } from "react";
-
-const MAX_FILES = 20;
-const MAX_PDF_SIZE_MB = 50;
-const MAX_IMAGE_SIZE_MB = 20;
-const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
-const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const ACCEPTED_IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
@@ -341,7 +336,9 @@ function SortableFileItem({
   );
 }
 
-export default function PdfImageMergerTool() {
+export default function PdfImageMergerTool({ limits }: { limits: PdfToolLimits }) {
+  const maxPdfBytes = limits.maxPdfMb * 1024 * 1024;
+  const maxImageBytes = limits.maxImageMb * 1024 * 1024;
   const [files, setFiles] = useState<MergerFileItem[]>([]);
   const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>("a4-portrait");
   const [isMerging, setIsMerging] = useState(false);
@@ -367,10 +364,10 @@ export default function PdfImageMergerTool() {
     event.target.value = "";
     if (selected.length === 0) return;
 
-    if (files.length + selected.length > MAX_FILES) {
+    if (files.length + selected.length > limits.maxFiles) {
       toast.add({
         type: "error",
-        description: `Maksimal ${MAX_FILES} file. Sudah ada ${files.length} file.`,
+        description: `Maksimal ${limits.maxFiles} file. Sudah ada ${files.length} file.`,
         priority: "high",
       });
       return;
@@ -394,8 +391,8 @@ export default function PdfImageMergerTool() {
         continue;
       }
 
-      const maxBytes = kind === "pdf" ? MAX_PDF_SIZE_BYTES : MAX_IMAGE_SIZE_BYTES;
-      const maxMb = kind === "pdf" ? MAX_PDF_SIZE_MB : MAX_IMAGE_SIZE_MB;
+      const maxBytes = kind === "pdf" ? maxPdfBytes : maxImageBytes;
+      const maxMb = kind === "pdf" ? limits.maxPdfMb : limits.maxImageMb;
 
       if (file.size > maxBytes) {
         toast.add({
@@ -590,8 +587,8 @@ export default function PdfImageMergerTool() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {MAX_FILES} file. PDF {MAX_PDF_SIZE_MB} MB, gambar{" "}
-          {MAX_IMAGE_SIZE_MB} MB per file.
+          Maksimal {limits.maxFiles} file. PDF {limits.maxPdfMb} MB, gambar{" "}
+          {limits.maxImageMb} MB per file.
         </p>
         <Button
           type="button"
@@ -611,7 +608,7 @@ export default function PdfImageMergerTool() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-normal">Pilih PDF & Gambar</CardTitle>
           <CardDescription>
-            {files.length} / {MAX_FILES} file
+            {files.length} / {limits.maxFiles} file
           </CardDescription>
         </CardHeader>
         <CardContent>
