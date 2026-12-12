@@ -1616,8 +1616,7 @@ export default function DashboardAdmin({ products, categories, orders, snapshots
               </AlertDialogMedia>
               <AlertDialogTitle>Hapus produk?</AlertDialogTitle>
               <AlertDialogDescription>
-                Tindakan ini akan menghapus produk serta berkasnya secara permanen dan tidak dapat dipulihkan!<br />
-                <span className="text-destructive">Disarankan pilih nonaktifkan produk saja.</span>
+                Produk yang pernah dibeli akan dipindahkan ke Arsip Produk agar data transaksi tetap aman. Produk tanpa transaksi akan dihapus beserta berkasnya.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

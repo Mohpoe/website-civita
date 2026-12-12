@@ -157,6 +157,7 @@ export interface ProductSnapshot {
   id: string;
   original_product_id: string | null;
   title: string;
+  slug?: string | null;
   short_desc: string | null;
   long_desc: string | null;
   price: number;
@@ -164,6 +165,8 @@ export interface ProductSnapshot {
   features: string[];
   image_url: string;
   file_url: string;
+  file_format?: string | null;
+  file_size?: string | null;
   created_at: string;
   deleted_at: string;
 }

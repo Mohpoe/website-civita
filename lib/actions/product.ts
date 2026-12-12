@@ -1,43 +1,17 @@
 "use server";
 
 import { ROUTES } from "@/lib/constants";
+import { ensureUniqueProductSlug } from "@/lib/product-slug";
 import { PRODUCTS_TAG } from "@/lib/products";
-import { slugify } from "@/lib/slug";
 import { fileExtension, formatFileSize, isSupportedThumbnail, sanitizeFileName, sql } from "@/lib/utils";
 import { productSchema } from "@/lib/zod-schemas";
 import { Product, ActionState } from "@/types/global";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { copy, del, head, putImage } from "@vercel/blob";
+import { del, head, putImage } from "@vercel/blob";
 import { randomUUID } from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 const allowedRoles = ["admin", "superadmin"];
-
-/**
- * Cari alamat produk yang belum dipakai.
- *
- * Slug dari admin dipakai apa adanya; kalau kosong, dibuat dari judul. Saat
- * bentrok, tambahkan -2, -3, dan seterusnya supaya alamat tetap unik.
- */
-async function ensureUniqueProductSlug(
-  base: string,
-  excludeId?: string,
-): Promise<string> {
-  const root = slugify(base, 120) || `produk-${Date.now().toString(36)}`;
-  let candidate = root;
-  let suffix = 1;
-
-  while (true) {
-    const rows = excludeId
-      ? await sql`SELECT id FROM products WHERE slug = ${candidate} AND id <> ${excludeId} LIMIT 1`
-      : await sql`SELECT id FROM products WHERE slug = ${candidate} LIMIT 1`;
-
-    if (rows.length === 0) return candidate;
-
-    suffix += 1;
-    candidate = `${root}-${suffix}`;
-  }
-}
 
 /** Segarkan katalog publik dan halaman detail setelah produk berubah. */
 function revalidateProductPages(slug?: string | null) {
@@ -309,71 +283,27 @@ export async function deleteProductAction(formData: FormData) {
       // ========================================================================
       const snapshotId = `snap_${randomUUID().substring(0, 8)}`;
 
-      // 3a. Salin thumbnail ke folder snapshots/thumbnails (public store)
-      let thumbnailSnapshotUrl = "";
-      if (product.image_url) {
-        try {
-          const thumbnailFileName = product.image_url.split("/").pop() || "thumbnail";
-          const copied = await copy(product.image_url, `snapshots/thumbnails/${thumbnailFileName}`, {
-            access: "public",
-            // addRandomSuffix: true,
-            storeId: process.env.PUBLIC_BLOB_STORE_ID,
-            oidcToken: process.env.VERCEL_OIDC_TOKEN,
-          });
-          thumbnailSnapshotUrl = copied.url;
-        } catch (copyErr) {
-          console.error("Gagal menyalin thumbnail ke snapshot:", copyErr);
-          return { success: false, message: "Gagal memindahkan gambar pratinjau ke arsip." };
-        }
-      }
-
-      // 3b. Salin file download ke folder snapshots/products (private store)
-      let fileSnapshotUrl = "";
-      if (product.file_url) {
-        try {
-          const fileName = product.file_url.split("/").pop() || "file";
-          const copied = await copy(product.file_url, `snapshots/products/${fileName}`, {
-            access: "private",
-            // addRandomSuffix: true,
-            storeId: process.env.PRIVATE_BLOB_STORE_ID,
-            oidcToken: process.env.VERCEL_OIDC_TOKEN,
-          });
-          fileSnapshotUrl = copied.url;
-        } catch (copyErr) {
-          console.error("Gagal menyalin file download ke snapshot:", copyErr);
-          // Jika gagal salin file, coba hapus thumbnail yang sudah tersalin
-          if (thumbnailSnapshotUrl) {
-            try { await del(thumbnailSnapshotUrl, { storeId: process.env.PUBLIC_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch { }
-          }
-          return { success: false, message: "Gagal memindahkan berkas unduhan ke arsip." };
-        }
-      }
-
-      // 3c. Simpan ke tabel product_snapshots
+      // File TIDAK disalin atau dipindah. Snapshot menyimpan URL yang sama
+      // supaya arsip & pemulihan tidak butuh operasi Blob tambahan.
       const featuresJson = Array.isArray(product.features)
         ? JSON.stringify(product.features)
         : (product.features || '[]');
 
       await sql`
         INSERT INTO product_snapshots (
-          id, original_product_id, title, short_desc, long_desc,
-          price, image_url, file_url, created_at, features, category_id
+          id, original_product_id, title, slug, short_desc, long_desc,
+          price, image_url, file_url, file_format, file_size,
+          created_at, features, category_id
         ) VALUES (
-          ${snapshotId}, ${product.id}, ${product.title}, ${product.short_desc},
-          ${product.long_desc}, ${product.price}, ${thumbnailSnapshotUrl},
-          ${fileSnapshotUrl}, ${product.created_at}, ${featuresJson}::jsonb, ${product.category_id}
+          ${snapshotId}, ${product.id}, ${product.title}, ${product.slug ?? null},
+          ${product.short_desc}, ${product.long_desc}, ${product.price},
+          ${product.image_url}, ${product.file_url},
+          ${product.file_format ?? null}, ${product.file_size ?? null},
+          ${product.created_at}, ${featuresJson}::jsonb, ${product.category_id}
         )
       `;
 
-      // 3d. Hapus file asli dari folder utama
-      if (product.image_url) {
-        try { await del(product.image_url, { storeId: process.env.PUBLIC_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch { }
-      }
-      if (product.file_url) {
-        try { await del(product.file_url, { storeId: process.env.PRIVATE_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch { }
-      }
-
-      // 3e. Hapus baris produk dari tabel products
+      // 3d. Hapus baris produk dari tabel products (file tetap di Blob)
       await sql`DELETE FROM products WHERE id = ${id}`;
 
       // 3f. Update semua order terkait: lepas product_id, pasang product_snapshot_id

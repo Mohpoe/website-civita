@@ -1,11 +1,14 @@
 "use server";
 
-import { copy, del, putImage } from "@vercel/blob";
+import { ROUTES } from "@/lib/constants";
+import { ensureUniqueProductSlug } from "@/lib/product-slug";
 import { sql } from "@/lib/utils";
+import { ProductSnapshot } from "@/types/global";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
-import { ROUTES } from "@/lib/constants";
-import { ProductSnapshot } from "@/types/global";
+
+const allowedRoles = ["admin", "superadmin"];
 
 // #region 1. Get All Snapshots
 export async function getSnapshots(): Promise<ProductSnapshot[]> {
@@ -15,6 +18,7 @@ export async function getSnapshots(): Promise<ProductSnapshot[]> {
         id,
         original_product_id,
         title,
+        slug,
         short_desc,
         long_desc,
         price,
@@ -22,6 +26,8 @@ export async function getSnapshots(): Promise<ProductSnapshot[]> {
         features,
         image_url,
         file_url,
+        file_format,
+        file_size,
         created_at,
         deleted_at
       FROM product_snapshots
@@ -36,89 +42,58 @@ export async function getSnapshots(): Promise<ProductSnapshot[]> {
 // #endregion
 
 // #region 2. Restore Product Dari Snapshot
+/**
+ * Pulihkan produk dari arsip.
+ *
+ * File tidak disalin ulang: snapshot menyimpan URL yang sama dengan produk
+ * asli, jadi produk yang dipulihkan langsung memakai file tersebut. Slug
+ * dipertahankan agar alamat publik tidak berubah.
+ */
 export async function restoreSnapshotAction(snapshotId: string) {
+  await auth.protect();
+  const user = await currentUser();
+  if (!user || !allowedRoles.includes(user.publicMetadata.role as string)) {
+    return { success: false, message: "Anda tidak punya akses untuk tindakan ini." };
+  }
+
   try {
-    // 1. Ambil data snapshot
-    const snapshotRows = await sql`
+    const snapshotRows = (await sql`
       SELECT * FROM product_snapshots WHERE id = ${snapshotId}
-    `;
+    `) as Array<ProductSnapshot & { slug?: string | null; file_format?: string | null; file_size?: string | null }>;
+
     if (snapshotRows.length === 0) {
       return { success: false, message: "Data arsip tidak ditemukan." };
     }
+
     const snap = snapshotRows[0];
-
-    // 2. Salin thumbnail kembali ke folder thumbnails (public store)
-    let restoredThumbnailUrl = "";
-    if (snap.image_url) {
-      try {
-        const thumbnailFileName = snap.image_url.split("/").pop() || "thumbnail";
-        const copied = await copy(snap.image_url, `thumbnails/${thumbnailFileName}`, {
-          access: "public",
-          // addRandomSuffix: true,
-          storeId: process.env.PUBLIC_BLOB_STORE_ID,
-          oidcToken: process.env.VERCEL_OIDC_TOKEN,
-        });
-        restoredThumbnailUrl = copied.url;
-      } catch (err) {
-        console.error("Gagal memulihkan thumbnail:", err);
-        return { success: false, message: "Gagal memulihkan gambar pratinjau." };
-      }
-    }
-
-    // 3. Salin file download kembali ke folder products (private store)
-    let restoredFileUrl = "";
-    if (snap.file_url) {
-      try {
-        const fileName = snap.file_url.split("/").pop() || "file";
-        const copied = await copy(snap.file_url, `products/${fileName}`, {
-          access: "private",
-          // addRandomSuffix: true,
-          storeId: process.env.PRIVATE_BLOB_STORE_ID,
-          oidcToken: process.env.VERCEL_OIDC_TOKEN,
-        });
-        restoredFileUrl = copied.url;
-      } catch (err) {
-        console.error("Gagal memulihkan file download:", err);
-        // Rollback thumbnail jika sudah tersalin
-        if (restoredThumbnailUrl) {
-          try { await del(restoredThumbnailUrl, { storeId: process.env.PUBLIC_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch {}
-        }
-        return { success: false, message: "Gagal memulihkan berkas unduhan." };
-      }
-    }
-
-    // 4. Hapus file dari folder snapshot
-    if (snap.image_url) {
-      try { await del(snap.image_url, { storeId: process.env.PUBLIC_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch {}
-    }
-    if (snap.file_url) {
-      try { await del(snap.file_url, { storeId: process.env.PRIVATE_BLOB_STORE_ID, oidcToken: process.env.VERCEL_OIDC_TOKEN }); } catch {}
-    }
-
-    // 5. Buat baris baru di tabel products (is_active = false / draft)
+    const slug = await ensureUniqueProductSlug(snap.slug || snap.title);
     const newProductId = `prod_${randomUUID().substring(0, 8)}`;
     const featuresJson = Array.isArray(snap.features)
       ? JSON.stringify(snap.features)
-      : (snap.features || '[]');
+      : (snap.features || "[]");
+
+    // Produk dipulihkan sebagai draf (is_active = false) dan memakai URL file
+    // yang sama dengan snapshot.
     await sql`
       INSERT INTO products (
-        id, title, price, is_active, category_id,
-        short_desc, long_desc, features, image_url, file_url
+        id, title, slug, price, is_active, category_id,
+        short_desc, long_desc, features, image_url, file_url,
+        file_format, file_size
       ) VALUES (
-        ${newProductId}, ${snap.title}, ${snap.price}, false,
-        ${snap.category_id}, ${snap.short_desc}, ${snap.long_desc}, ${featuresJson}::jsonb,
-        ${restoredThumbnailUrl}, ${restoredFileUrl}
+        ${newProductId}, ${snap.title}, ${slug}, ${snap.price}, false,
+        ${snap.category_id}, ${snap.short_desc}, ${snap.long_desc},
+        ${featuresJson}::jsonb, ${snap.image_url}, ${snap.file_url},
+        ${snap.file_format ?? null}, ${snap.file_size ?? null}
       )
     `;
 
-    // 6. Update semua order yang merujuk ke snapshot ini
+    // Kembalikan semua order yang sebelumnya menunjuk ke snapshot ini.
     await sql`
       UPDATE orders
       SET product_id = ${newProductId}, product_snapshot_id = NULL
       WHERE product_snapshot_id = ${snapshotId}
     `;
 
-    // 7. Hapus baris snapshot (produk sudah pindah kembali ke data utama)
     await sql`DELETE FROM product_snapshots WHERE id = ${snapshotId}`;
 
     revalidatePath(ROUTES.DASHBOARD.HOME);
@@ -127,7 +102,8 @@ export async function restoreSnapshotAction(snapshotId: string) {
 
     return {
       success: true,
-      message: "Produk berhasil dipulihkan. Produk kembali sebagai draf (tidak tampil di daftar produk).",
+      message:
+        "Produk berhasil dipulihkan. Produk kembali sebagai draf (tidak tampil di daftar produk).",
       productId: newProductId,
     };
   } catch (error) {
