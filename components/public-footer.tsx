@@ -11,14 +11,38 @@ import { TfiLinkedin } from "react-icons/tfi";
 
 const FALLBACK_SERVICE_LINKS = [
   { label: "Semua Jasa", href: "/jasa" },
-  { label: "Template Digital", href: "/produk" },
 ];
+
+const PRIMARY_PRODUCT_LINKS = [
+  { slug: "template-cv-ats-friendly", label: "Template CV ATS" },
+  { slug: "template-cv-kreatif", label: "CV Kreatif" },
+  { slug: "resume-ats-friendly", label: "Resume ATS" },
+  { slug: "surat-lamaran", label: "Surat Lamaran" },
+  { slug: "cover-letter", label: "Cover Letter" },
+] as const;
+
+function buildProductLinks(categories: { name: string; slug: string }[]) {
+  const activeSlugs = new Set(categories.map((category) => category.slug));
+
+  return [
+    ...PRIMARY_PRODUCT_LINKS.filter(
+      (link) => activeSlugs.size === 0 || activeSlugs.has(link.slug),
+    ).map((link) => ({
+      label: link.label,
+      href: `${ROUTES.PRODUCTS}?kategori=${link.slug}`,
+    })),
+    { label: "Semua produk", href: ROUTES.PRODUCTS },
+  ];
+}
 
 export function PublicFooter({
   services = [],
+  productCategories = [],
 }: {
   /** Layanan aktif dari database; dipakai agar tautan footer tidak basi. */
   services?: { name: string; slug: string }[];
+  /** Kategori produk aktif dari database; dipakai agar tautan footer tidak basi. */
+  productCategories?: { name: string; slug: string }[];
 }) {
   const { settings, links } = useSiteSettings();
   const year = new Date().getFullYear();
@@ -27,21 +51,19 @@ export function PublicFooter({
     services.length > 0
       ? [
         { label: "Semua Jasa", href: ROUTES.SERVICES },
-        ...services
-          .slice(0, 4)
-          .map((service) => ({
-            label: service.name,
-            href: `${ROUTES.SERVICES}/${service.slug}`,
-          })),
-        { label: "Template Digital", href: ROUTES.PRODUCTS },
+        ...services.slice(0, 4).map((service) => ({
+          label: service.name,
+          href: `${ROUTES.SERVICES}/${service.slug}`,
+        })),
       ]
       : FALLBACK_SERVICE_LINKS;
+  const productLinks = buildProductLinks(productCategories);
 
   return (
     <footer className="border-t-2 border-ink bg-paper px-4 pt-12 pb-8 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_1.6fr]">
-          <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.85fr]">
+          <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
             <Link href={ROUTES.ROOT} className="flex w-max items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-md border-2 border-ink bg-[#221f1b]">
                 <Image
@@ -114,44 +136,59 @@ export function PublicFooter({
             ))}
           </nav>
 
-          <nav
-            aria-label="Alat gratis"
-            className="flex flex-col gap-3 sm:col-span-2 lg:col-span-1"
-          >
+          <nav aria-label="Produk" className="flex flex-col gap-2.5">
             <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-              Alat Gratis
+              Produk
             </h2>
-            <div className="flex flex-col gap-4">
-              {TOOL_CATEGORIES.map((category) => (
-                <div key={category.id}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft/80">
-                    {category.label}
-                  </p>
-                  <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5">
-                    {PDF_TOOLS.filter(
-                      (tool) => tool.category === category.id,
-                    ).map((tool) => (
-                      <li key={tool.id} className="min-w-0">
-                        <Link
-                          href={tool.href}
-                          className="block text-sm leading-5 text-ink transition-colors hover:text-coral-deep"
-                        >
-                          {tool.shortName}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <Link
-              href={ROUTES.TOOLS}
-              className="mt-1 w-max text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 transition-colors hover:text-coral-deep"
-            >
-              Semua alat
-            </Link>
+            {productLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="w-max max-w-full text-sm leading-5 text-ink transition-colors hover:text-coral-deep"
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </div>
+
+        <nav
+          aria-label="Alat gratis"
+          className="mt-10 flex flex-col gap-3 border-t-2 border-ink/10 pt-8"
+        >
+          <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
+            Alat Gratis
+          </h2>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+            {TOOL_CATEGORIES.map((category) => (
+              <div key={category.id} className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft/80">
+                  {category.label}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {PDF_TOOLS.filter(
+                    (tool) => tool.category === category.id,
+                  ).map((tool) => (
+                    <li key={tool.id}>
+                      <Link
+                        href={tool.href}
+                        className="block text-sm leading-5 text-ink transition-colors hover:text-coral-deep"
+                      >
+                        {tool.shortName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <Link
+            href={ROUTES.TOOLS}
+            className="mt-1 w-max text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 transition-colors hover:text-coral-deep"
+          >
+            Semua alat
+          </Link>
+        </nav>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t-2 border-ink pt-5 text-xs text-ink-soft sm:flex-row sm:items-center">
           <p className="flex flex-wrap items-center gap-1.5">

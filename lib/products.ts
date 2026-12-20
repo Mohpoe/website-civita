@@ -72,6 +72,34 @@ export function getActiveProducts(): Promise<Product[]> {
   return loadActiveProducts();
 }
 
+export type ProductCategoryLink = {
+  name: string;
+  slug: string;
+};
+
+/** Kategori unik dari daftar produk aktif, dipakai untuk tautan footer. */
+export function collectProductCategories(
+  products: Pick<Product, "category">[],
+): ProductCategoryLink[] {
+  const categories = new Map<string, ProductCategoryLink>();
+
+  for (const product of products) {
+    const category = product.category;
+    if (!category?.slug || categories.has(category.slug)) continue;
+
+    categories.set(category.slug, {
+      name: category.name.trim(),
+      slug: category.slug,
+    });
+  }
+
+  return Array.from(categories.values());
+}
+
+export async function getActiveProductCategories(): Promise<ProductCategoryLink[]> {
+  return collectProductCategories(await getActiveProducts());
+}
+
 /**
  * Detail satu produk aktif berdasarkan slug publik.
  * `id` tetap diterima sebagai cadangan untuk produk lama yang belum punya slug.

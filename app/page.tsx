@@ -6,7 +6,7 @@ import { PublicNavigation } from "@/components/public-header";
 import { ProductCard } from "@/components/products/product-card";
 import { ToolsDirectory } from "@/components/tools-directory";
 import { buttonVariants } from "@/components/ui/button";
-import { getActiveProducts } from "@/lib/products";
+import { collectProductCategories, getActiveProducts } from "@/lib/products";
 import { isWorksheetCategory } from "@/lib/product-categories";
 import { getActiveServices } from "@/lib/service-catalog";
 import { SERVICE_HIGHLIGHTS } from "@/lib/services";
@@ -562,7 +562,10 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <PublicFooter services={services} />
+      <PublicFooter
+        services={services}
+        productCategories={collectProductCategories(products)}
+      />
     </div>
   );
 }
