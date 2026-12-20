@@ -65,7 +65,7 @@ async function readActiveProducts(): Promise<Product[]> {
 const loadActiveProducts = unstable_cache(
   readActiveProducts,
   ["active-products"],
-  { tags: [PRODUCTS_TAG], revalidate: 300 },
+  { tags: [PRODUCTS_TAG], revalidate: 3600 },
 );
 
 export function getActiveProducts(): Promise<Product[]> {
@@ -75,26 +75,16 @@ export function getActiveProducts(): Promise<Product[]> {
 /**
  * Detail satu produk aktif berdasarkan slug publik.
  * `id` tetap diterima sebagai cadangan untuk produk lama yang belum punya slug.
+ *
+ * Diturunkan dari katalog aktif yang di-cache supaya halaman detail dan OG
+ * tidak perlu query database terpisah.
  */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   if (!slug) return null;
 
   try {
-    const rows = (await sql`
-      SELECT
-        p.*,
-        CASE
-          WHEN c.id IS NOT NULL THEN to_jsonb(c.*)
-          ELSE null
-        END as category
-      FROM products p
-      LEFT JOIN categories c ON p.category_id = c.id
-      WHERE (p.slug = ${slug} OR p.id = ${slug})
-        AND p.is_active = true
-      LIMIT 1
-    `) as ProductRow[];
-
-    return rows.length > 0 ? normalizeProduct(rows[0]) : null;
+    const products = await getActiveProducts();
+    return products.find((product) => product.slug === slug || product.id === slug) ?? null;
   } catch (error) {
     console.error("[Products] gagal membaca detail produk:", error);
     return null;
@@ -110,23 +100,10 @@ export async function getRelatedProducts(
   if (!categoryId) return [];
 
   try {
-    const rows = (await sql`
-      SELECT
-        p.*,
-        CASE
-          WHEN c.id IS NOT NULL THEN to_jsonb(c.*)
-          ELSE null
-        END as category
-      FROM products p
-      LEFT JOIN categories c ON p.category_id = c.id
-      WHERE p.is_active = true
-        AND p.category_id = ${categoryId}
-        AND p.id <> ${productId}
-      ORDER BY p.created_at DESC
-      LIMIT ${limit}
-    `) as ProductRow[];
-
-    return rows.map(normalizeProduct);
+    const products = await getActiveProducts();
+    return products
+      .filter((product) => product.category_id === categoryId && product.id !== productId)
+      .slice(0, limit);
   } catch (error) {
     console.error("[Products] gagal membaca produk terkait:", error);
     return [];

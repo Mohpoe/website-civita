@@ -39,11 +39,9 @@ const STEPS = [
 export function ProductDetail({
   product,
   related,
-  owned,
 }: {
   product: Product;
   related: Product[];
-  owned: boolean;
 }) {
   const href = productPath(product);
   const features = product.features ?? [];
@@ -179,7 +177,6 @@ export function ProductDetail({
               <ProductBuyPanel
                 productId={product.id}
                 productTitle={product.title}
-                owned={owned}
                 detailPath={href}
               />
             </div>

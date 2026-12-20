@@ -3,14 +3,12 @@ import {
   getActiveProducts,
   getProductBySlug,
   getRelatedProducts,
-  userOwnsProduct,
 } from "@/lib/products";
 import { createPageMetadata, truncateSeoTitle } from "@/lib/seo";
-import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const products = await getActiveProducts();
@@ -63,12 +61,7 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const [related, user] = await Promise.all([
-    getRelatedProducts(product.id, product.category_id),
-    currentUser(),
-  ]);
+  const related = await getRelatedProducts(product.id, product.category_id);
 
-  const owned = user ? await userOwnsProduct(user.id, product.id) : false;
-
-  return <ProductDetail product={product} related={related} owned={owned} />;
+  return <ProductDetail product={product} related={related} />;
 }

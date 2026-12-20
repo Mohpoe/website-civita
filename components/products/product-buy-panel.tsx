@@ -10,7 +10,7 @@ import { SignInButton, useAuth } from "@clerk/nextjs";
 import { CheckCircle2, Loader2, Lock, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Tombol pembelian di halaman detail produk.
@@ -21,24 +21,66 @@ import { useState } from "react";
 export function ProductBuyPanel({
   productId,
   productTitle,
-  owned,
+  owned: initialOwned = false,
   detailPath,
 }: {
   productId: string;
   productTitle: string;
-  owned: boolean;
+  owned?: boolean;
   detailPath: string;
 }) {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [ownership, setOwnership] = useState<{
+    key: string;
+    owned: boolean;
+  } | null>(null);
+  const ownershipKey = userId ? `${userId}:${productId}` : null;
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || !userId) return;
+
+    const controller = new AbortController();
+    const key = `${userId}:${productId}`;
+    let cancelled = false;
+
+    fetch(`/api/products/${encodeURIComponent(productId)}/owned`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { owned?: boolean } | null) => {
+        if (cancelled) return;
+        setOwnership({ key, owned: data?.owned === true });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setOwnership({ key, owned: false });
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [isLoaded, isSignedIn, userId, productId]);
+
+  const isCheckingOwnership =
+    isLoaded &&
+    Boolean(isSignedIn) &&
+    Boolean(ownershipKey) &&
+    ownership?.key !== ownershipKey;
+  const owned =
+    ownershipKey && ownership?.key === ownershipKey
+      ? ownership.owned
+      : initialOwned;
 
   const buttonClass = cn(
     buttonVariants({ variant: "default" }),
     "nb-sm nb-press h-11 w-full bg-coral px-5 text-sm font-semibold text-on-accent hover:bg-coral",
   );
 
-  if (!isLoaded) {
+  if (!isLoaded || isCheckingOwnership) {
     return <Skeleton className="h-11 w-full rounded-md" />;
   }
 
