@@ -9,11 +9,25 @@ export function servicePath(service: Pick<Service, "slug">): string {
   return `/jasa/${service.slug}`;
 }
 
+export type ServiceCardData = Pick<
+  Service,
+  | "id"
+  | "slug"
+  | "name"
+  | "description"
+  | "price"
+  | "prices"
+  | "icon"
+  | "accent"
+  | "tags"
+  | "languages"
+>;
+
 /**
  * Kartu layanan jasa untuk katalog publik dan bagian "Layanan lain".
  * Seluruh kartu adalah satu tautan ke halaman detail.
  */
-export function ServiceCard({ service }: { service: Service }) {
+export function ServiceCard({ service }: { service: ServiceCardData }) {
   const visual = resolveServiceVisual(service);
   const Icon = visual.icon;
   const accent = visual.accent;

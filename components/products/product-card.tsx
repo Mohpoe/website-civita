@@ -1,8 +1,17 @@
-import type { Product } from "@/types/global";
+import type { Category, Product } from "@/types/global";
 import { formatRupiah } from "@/lib/utils";
 import { ArrowRight, FileCheck2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+
+/** Data minimal kartu produk, aman dikirim ke komponen client. */
+export type ProductCardData = Pick<
+  Product,
+  "id" | "title" | "short_desc" | "price" | "image_url"
+> & {
+  slug?: string | null;
+  category?: Pick<Category, "name"> | null;
+};
 
 /** Alamat publik produk; id dipakai sebagai cadangan untuk data lama. */
 export function productPath(product: Pick<Product, "id" | "slug">): string {
@@ -18,7 +27,7 @@ export function ProductCard({
   product,
   priority = false,
 }: {
-  product: Product;
+  product: ProductCardData;
   priority?: boolean;
 }) {
   return (

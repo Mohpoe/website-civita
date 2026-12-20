@@ -112,27 +112,25 @@ export async function readServices(onlyActive = false): Promise<Service[]> {
 const loadActiveServices = unstable_cache(
   () => readServices(true),
   ["active-services"],
-  { tags: [SERVICES_TAG], revalidate: 300 },
+  { tags: [SERVICES_TAG], revalidate: 3600 },
 );
 
 export function getActiveServices(): Promise<Service[]> {
   return loadActiveServices();
 }
 
-/** Detail satu layanan aktif berdasarkan slug (dipakai halaman pemesanan). */
+/**
+ * Detail satu layanan aktif berdasarkan slug (dipakai halaman detail & OG).
+ *
+ * Diturunkan dari katalog aktif yang di-cache supaya tidak ada query database
+ * terpisah per kunjungan. Validasi checkout tetap memakai `getServiceById`.
+ */
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
   if (!slug) return null;
 
   try {
-    const rows = (await sql`
-      SELECT id, slug, name, description, price, prices, icon, accent, tags, languages,
-             is_active, sort_order, created_at, updated_at
-      FROM services
-      WHERE slug = ${slug} AND is_active = true
-      LIMIT 1
-    `) as ServiceRow[];
-
-    return rows.length > 0 ? normalizeService(rows[0]) : null;
+    const services = await getActiveServices();
+    return services.find((service) => service.slug === slug) ?? null;
   } catch (error) {
     console.error("[Services] gagal membaca detail layanan:", error);
     return null;

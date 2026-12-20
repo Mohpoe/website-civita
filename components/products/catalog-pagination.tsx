@@ -41,14 +41,32 @@ export function CatalogPagination({
   currentPage,
   totalPages,
   buildHref,
+  onNavigate,
 }: {
   currentPage: number;
   totalPages: number;
   buildHref: (page: number) => string;
+  onNavigate?: (href: string) => void;
 }) {
   if (totalPages <= 1) return null;
 
   const pages = getVisiblePages(currentPage, totalPages);
+
+  const handleClick = (href: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onNavigate) return;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(href);
+  };
 
   return (
     <div className="mt-10 flex flex-col items-center gap-3">
@@ -59,6 +77,7 @@ export function CatalogPagination({
               <Link
                 href={buildHref(currentPage - 1)}
                 aria-label="Halaman sebelumnya"
+                onClick={handleClick(buildHref(currentPage - 1))}
                 className={cn(ITEM_CLASS, IDLE_CLASS, "pl-2")}
               >
                 <ChevronLeft className="size-4" />
@@ -84,6 +103,7 @@ export function CatalogPagination({
               <PaginationItem key={page}>
                 <Link
                   href={buildHref(page)}
+                  onClick={handleClick(buildHref(page))}
                   aria-current={page === currentPage ? "page" : undefined}
                   aria-label={`Halaman ${page}`}
                   className={cn(
@@ -102,6 +122,7 @@ export function CatalogPagination({
               <Link
                 href={buildHref(currentPage + 1)}
                 aria-label="Halaman berikutnya"
+                onClick={handleClick(buildHref(currentPage + 1))}
                 className={cn(ITEM_CLASS, IDLE_CLASS, "pr-2")}
               >
                 <span className="hidden sm:inline">Berikutnya</span>
