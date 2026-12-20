@@ -1,6 +1,7 @@
 import { sql } from "@/lib/utils";
 import type { ServiceMessage, ServiceOrder } from "@/types/global";
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
+import { resolveRoleFromSessionClaims } from "@/lib/auth";
 
 /** Awalan order jasa; dipakai webhook untuk memilih tabel yang benar. */
 export const SERVICE_ORDER_PREFIX = "SVC-";
@@ -49,8 +50,8 @@ export interface ServiceAccess {
 export async function getServiceAccess(orderId: string): Promise<ServiceAccess | null> {
   if (!orderId) return null;
 
-  const user = await currentUser();
-  if (!user) return null;
+  const { userId, sessionClaims } = await auth();
+  if (!userId) return null;
 
   const rows = (await sql`
     SELECT *
@@ -62,14 +63,17 @@ export async function getServiceAccess(orderId: string): Promise<ServiceAccess |
   if (rows.length === 0) return null;
 
   const order = rows[0];
-  const role = user.publicMetadata.role as string | undefined;
+  const claimsRole = resolveRoleFromSessionClaims(sessionClaims);
+  const role = claimsRole.known
+    ? claimsRole.role
+    : ((await currentUser())?.publicMetadata.role as string | undefined);
   const isAdmin = role === "admin" || role === "superadmin";
-  const isOwner = order.user_id === user.id;
+  const isOwner = order.user_id === userId;
 
   if (!isOwner && !isAdmin) return null;
 
   return {
-    userId: user.id,
+    userId,
     role: isAdmin ? "admin" : "user",
     isAdmin,
     isOwner,

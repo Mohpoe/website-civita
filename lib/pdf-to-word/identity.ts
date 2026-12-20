@@ -1,8 +1,9 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { cookies, headers } from "next/headers";
 import { createHash, randomUUID } from "node:crypto";
-import { getPrimaryEmail } from "@/lib/auth";
-import { hasSuccessfulTransaction, isStaffRole, type PdfToolTier } from "@/lib/pdf-tool-limits";
+import { resolveRoleFromSessionClaims } from "@/lib/auth";
+import { hasSuccessfulTransaction } from "@/lib/pdf-tool-limits-server";
+import { isStaffRole, type PdfToolTier } from "@/lib/pdf-tool-limits";
 import { PDF_TO_WORD_GUEST_COOKIE } from "./config";
 
 export type PdfToWordIdentity = {
@@ -38,27 +39,33 @@ export async function getClientIp(): Promise<string> {
  * Tamu dikenali lewat cookie httpOnly. Cookie ini hanya identitas kuota, bukan
  * data pribadi, dan tidak dipakai untuk melacak aktivitas lain.
  */
-export async function getIdentity(): Promise<PdfToWordIdentity> {
+export async function getIdentity(options?: {
+  /** Pemeriksaan status/unduhan hanya butuh pemilik, bukan tingkat kuota. */
+  resolveTier?: boolean;
+}): Promise<PdfToWordIdentity> {
+  const resolveTier = options?.resolveTier ?? true;
   const ip = await getClientIp();
   const ipHash = hashIp(ip);
-  const user = await currentUser();
+  const { userId, sessionClaims } = await auth();
 
-  if (user) {
-    const role = user.publicMetadata.role as string | undefined;
+  if (userId) {
+    const claimsRole = resolveRoleFromSessionClaims(sessionClaims);
+    const role = claimsRole.known
+      ? claimsRole.role
+      : ((await currentUser())?.publicMetadata.role as string | undefined);
     const isAdmin = isStaffRole(role);
     let kind: PdfToolTier = isAdmin ? "admin" : "user";
 
-    if (!isAdmin) {
-      if (await hasSuccessfulTransaction(user.id)) kind = "buyer";
+    if (!isAdmin && resolveTier) {
+      if (await hasSuccessfulTransaction(userId)) kind = "buyer";
     }
 
     return {
       kind,
       ownerKind: "user",
-      ownerId: user.id,
+      ownerId: userId,
       ip,
       ipHash,
-      label: getPrimaryEmail(user) ?? undefined,
     };
   }
 

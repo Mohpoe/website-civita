@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const jobId = searchParams.get("jobId") ?? "";
-    const identity = await getIdentity();
+    const identity = await getIdentity({ resolveTier: false });
     const job = await getJob(jobId);
 
     if (!job) {

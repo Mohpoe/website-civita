@@ -9,10 +9,9 @@ import {
   PDF_TO_WORD_CONFIG,
   buildOutputFileName,
 } from "@/lib/pdf-to-word/config";
-import { getIdentity } from "@/lib/pdf-to-word/identity";
+import { getIdentity, type PdfToWordIdentity } from "@/lib/pdf-to-word/identity";
 import { claimRefund, getJob, updateJob } from "@/lib/pdf-to-word/jobs";
 import { refundQuota } from "@/lib/pdf-to-word/quota";
-import type { PdfToWordIdentity } from "@/lib/pdf-to-word/identity";
 import type { PdfToWordJob } from "@/lib/pdf-to-word/types";
 
 export const runtime = "nodejs";
@@ -34,7 +33,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const jobId = searchParams.get("jobId") ?? "";
-    const identity = await getIdentity();
+    // Polling status hanya mencocokkan pemilik job; tidak perlu cek transaksi.
+    const identity = await getIdentity({ resolveTier: false });
     const job = await getJob(jobId);
 
     if (!job) {

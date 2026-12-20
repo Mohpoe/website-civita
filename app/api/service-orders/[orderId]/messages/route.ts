@@ -45,7 +45,7 @@ function parseAttachment(raw: unknown): MessageAttachmentInput | null {
 /**
  * Chat in-app pesanan jasa.
  *
- * Klien melakukan polling GET tiap 3 detik, sedangkan POST dipakai untuk
+ * Klien melakukan polling GET tiap 5 detik, sedangkan POST dipakai untuk
  * mengirim pesan (teks dan/atau satu lampiran). Hak akses selalu dicek ulang
  * di server: pemilik pesanan dan admin/superadmin saja.
  */

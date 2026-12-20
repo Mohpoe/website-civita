@@ -121,11 +121,15 @@ export function ServiceOrderRoom({
   const lastCountRef = useRef(initialMessages.length);
   const isAdmin = viewer === "admin";
 
-  // Polling ringan tiap 3 detik; cukup untuk volume chat layanan jasa.
+  // Polling ringan tiap 5 detik, dijeda saat tab tidak terlihat.
   useEffect(() => {
     let cancelled = false;
+    let inFlight = false;
 
     const load = async () => {
+      if (inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+
       try {
         const response = await fetch(
           `/api/service-orders/${encodeURIComponent(order.order_id)}/messages`,
@@ -146,13 +150,21 @@ export function ServiceOrderRoom({
         }
       } catch {
         // Abaikan gangguan jaringan sesaat; polling berikutnya akan mencoba lagi.
+      } finally {
+        inFlight = false;
       }
     };
 
-    const timer = setInterval(load, 3000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+
+    const timer = window.setInterval(load, 5000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [order.order_id, router]);
 
