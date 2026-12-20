@@ -59,6 +59,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
+    {
+      url: PAGE_URL(ROUTES.TOOLS),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
     ...toolPages.map((path) => ({
       url: PAGE_URL(path),
       changeFrequency: 'monthly' as const,

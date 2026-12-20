@@ -53,6 +53,7 @@ export const ROUTES = {
   PRODUCTS: "/produk",
   SERVICES: "/jasa",
   HELP: "/bantuan",
+  TOOLS: "/alat",
   TERMS: "/terms-of-service",
   POLICY: "/privacy-policy",
   DASHBOARD: {
@@ -86,6 +87,6 @@ export const PUBLIC_NAV_LINKS = [
   { label: "Beranda", href: ROUTES.ROOT },
   { label: "Jasa", href: ROUTES.SERVICES },
   { label: "Produk", href: ROUTES.PRODUCTS },
-  { label: "Alat Gratis", href: "/#tools" },
+  { label: "Alat Gratis", href: ROUTES.TOOLS },
   { label: "Testimoni", href: "/#testimoni" },
 ] as const;

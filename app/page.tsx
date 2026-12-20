@@ -4,9 +4,9 @@ import { TestimonialWall } from "@/components/landing/testimonial-wall";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicNavigation } from "@/components/public-header";
 import { ProductCard } from "@/components/products/product-card";
+import { ToolsDirectory } from "@/components/tools-directory";
 import { buttonVariants } from "@/components/ui/button";
 import { getActiveProducts } from "@/lib/products";
-import { PDF_TOOLS } from "@/lib/pdf-tools";
 import { getActiveServices } from "@/lib/service-catalog";
 import { SERVICE_HIGHLIGHTS } from "@/lib/services";
 import { ACCENT_BG, resolveServiceVisual, type ServiceAccent } from "@/lib/service-visuals";
@@ -466,8 +466,8 @@ export default async function HomePage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <SectionHeading
                 eyebrow="Alat pendukung"
-                title="Alat gratis untuk lamaran dan pasfoto."
-                description="Buat pasfoto 2×3, 3×4, 4×6 cm, gabung PDF &amp; gambar, pisah, kompres, dan perkecil gambar langsung di peramban. Tanpa instalasi, file diproses di perangkatmu."
+                title="Cari alat gratis untuk lamaran, PDF, dan pasfoto."
+                description="Ketik tindakan atau format berkas—seperti kompres PDF, gabung, atau pasfoto—atau pilih kategori. Semua diproses di peramban, tanpa instalasi."
                 className="max-w-2xl"
               />
               <span className="nb-sm inline-flex w-max items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink">
@@ -475,31 +475,8 @@ export default async function HomePage() {
               </span>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 md:gap-4">
-              {PDF_TOOLS.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.id}
-                    href={tool.href}
-                    className="nb nb-hover group flex items-start gap-3 rounded-lg bg-paper p-4"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-sky text-on-accent">
-                      <Icon className="size-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold">{tool.name}</h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft">
-                        {tool.description}
-                      </p>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold">
-                        Buka alat
-                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="mt-8">
+              <ToolsDirectory searchId="home-tools-search" />
             </div>
           </div>
         </section>

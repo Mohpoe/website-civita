@@ -2,7 +2,7 @@
 
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { ROUTES } from "@/lib/constants";
-import { PDF_TOOLS } from "@/lib/pdf-tools";
+import { PDF_TOOLS, TOOL_CATEGORIES } from "@/lib/pdf-tools";
 import { Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,7 +40,7 @@ export function PublicFooter({
   return (
     <footer className="border-t-2 border-ink bg-paper px-4 pt-12 pb-8 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_1.6fr]">
           <div className="flex flex-col gap-4">
             <Link href={ROUTES.ROOT} className="flex w-max items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-md border-2 border-ink bg-[#221f1b]">
@@ -114,19 +114,44 @@ export function PublicFooter({
             ))}
           </nav>
 
-          <nav aria-label="Alat gratis" className="flex flex-col gap-2.5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-              Alat Gratis
-            </h2>
-            {PDF_TOOLS.map((tool) => (
+          <nav
+            aria-label="Alat gratis"
+            className="flex flex-col gap-3 sm:col-span-2 lg:col-span-1"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
+                Alat Gratis
+              </h2>
               <Link
-                key={tool.id}
-                href={tool.href}
-                className="w-max text-sm text-ink transition-colors hover:text-coral-deep"
+                href={ROUTES.TOOLS}
+                className="text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 transition-colors hover:text-coral-deep"
               >
-                {tool.shortName}
+                Semua alat
               </Link>
-            ))}
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4 lg:grid-cols-2">
+              {TOOL_CATEGORIES.map((category) => (
+                <div key={category.id}>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft/80">
+                    {category.label}
+                  </p>
+                  <ul className="mt-1.5 space-y-1.5">
+                    {PDF_TOOLS.filter(
+                      (tool) => tool.category === category.id,
+                    ).map((tool) => (
+                      <li key={tool.id}>
+                        <Link
+                          href={tool.href}
+                          className="text-sm leading-snug text-ink transition-colors hover:text-coral-deep"
+                        >
+                          {tool.shortName}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </nav>
         </div>
 

@@ -13,9 +13,16 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { PUBLIC_NAV_LINKS, ROUTES } from "@/lib/constants";
-import { PDF_TOOLS } from "@/lib/pdf-tools";
+import { filterTools } from "@/lib/tool-search";
 import { cn } from "@/lib/utils";
-import { Menu as MenuIcon, Monitor, Moon, Sun } from "lucide-react";
+import {
+  Menu as MenuIcon,
+  Monitor,
+  Moon,
+  Search as SearchIcon,
+  Sun,
+  X as XIcon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,8 +69,17 @@ function ThemeSelector() {
 
 function PublicMobileMenu() {
   const [open, setOpen] = useState(false);
+  const [toolQuery, setToolQuery] = useState("");
   const { settings, links } = useSiteSettings();
-  const closeMenu = () => setOpen(false);
+  const closeMenu = () => {
+    setOpen(false);
+    setToolQuery("");
+  };
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) setToolQuery("");
+  };
+  const filteredTools = filterTools({ query: toolQuery });
 
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 1024px)");
@@ -76,7 +92,7 @@ function PublicMobileMenu() {
   }, []);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger
         className="nb-sm inline-flex h-10 w-10 items-center justify-center rounded-md bg-paper text-ink lg:hidden"
         aria-label="Buka menu navigasi"
@@ -111,25 +127,72 @@ function PublicMobileMenu() {
           </nav>
 
           <div className="mt-6">
-            <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-              Alat gratis
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {PDF_TOOLS.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.id}
-                    href={tool.href}
-                    onClick={closeMenu}
-                    className="nb-sm flex items-center gap-2 rounded-md bg-paper px-3 py-2.5 text-xs font-semibold text-ink hover:bg-paper-2"
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{tool.shortName}</span>
-                  </Link>
-                );
-              })}
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
+                Alat gratis
+              </p>
+              <Link
+                href={ROUTES.TOOLS}
+                onClick={closeMenu}
+                className="text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 hover:text-coral-deep"
+              >
+                Semua alat
+              </Link>
             </div>
+
+            <div className="relative mb-2.5">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
+              <input
+                type="search"
+                value={toolQuery}
+                onChange={(event) => setToolQuery(event.target.value)}
+                placeholder="Cari alat…"
+                aria-label="Cari alat gratis"
+                autoComplete="off"
+                enterKeyHint="search"
+                className="nb-sm h-10 w-full rounded-md bg-paper pr-8 pl-9 text-sm text-ink placeholder:text-ink-soft/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-search-cancel-button]:hidden"
+              />
+              {toolQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setToolQuery("")}
+                  aria-label="Hapus pencarian alat"
+                  className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-ink-soft hover:bg-paper-2 hover:text-ink"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              ) : null}
+            </div>
+
+            {filteredTools.length > 0 ? (
+              <div className="grid grid-cols-2 gap-2">
+                {filteredTools.map((tool) => {
+                  const Icon = tool.icon;
+                  return (
+                    <Link
+                      key={tool.id}
+                      href={tool.href}
+                      onClick={closeMenu}
+                      className="nb-sm flex items-center gap-2 rounded-md bg-paper px-3 py-2.5 text-xs font-semibold text-ink hover:bg-paper-2"
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{tool.shortName}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="nb-sm rounded-md bg-paper-2 p-3 text-xs leading-relaxed text-ink-soft">
+                Tidak ada alat yang cocok dengan “{toolQuery.trim()}”.{" "}
+                <button
+                  type="button"
+                  onClick={() => setToolQuery("")}
+                  className="font-semibold text-ink underline decoration-2 underline-offset-2 hover:text-coral-deep"
+                >
+                  Reset pencarian
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

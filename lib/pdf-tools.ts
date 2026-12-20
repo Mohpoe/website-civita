@@ -12,6 +12,31 @@ import {
 } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 
+export const TOOL_CATEGORIES = [
+  {
+    id: "pasfoto",
+    label: "Pasfoto",
+    description: "Buat dan atur ukuran pasfoto resmi.",
+  },
+  {
+    id: "konversi",
+    label: "Konversi",
+    description: "Ubah berkas ke format lain.",
+  },
+  {
+    id: "gabung-pisah",
+    label: "Gabung & Pisah",
+    description: "Satukan atau ambil bagian dokumen.",
+  },
+  {
+    id: "kompres",
+    label: "Kompres & Perkecil",
+    description: "Kecilkan ukuran PDF dan gambar.",
+  },
+] as const;
+
+export type ToolCategoryId = (typeof TOOL_CATEGORIES)[number]["id"];
+
 export type PdfTool = {
   id: string;
   name: string;
@@ -20,6 +45,10 @@ export type PdfTool = {
   href: string;
   icon: LucideIcon;
   accent: "red" | "orange";
+  category: ToolCategoryId;
+  tags: readonly string[];
+  keywords: readonly string[];
+  quickPick?: boolean;
 };
 
 export const PDF_TOOLS: PdfTool[] = [
@@ -31,6 +60,31 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PASFOTO,
     icon: Camera,
     accent: "red",
+    category: "pasfoto",
+    tags: ["Foto", "Cetak"],
+    keywords: [
+      "pasfoto",
+      "pas foto",
+      "foto",
+      "photo",
+      "passport",
+      "crop",
+      "potong",
+      "ubah ukuran",
+      "2x3",
+      "3x4",
+      "4x6",
+      "1x1",
+      "2x2",
+      "3x3",
+      "35x45",
+      "2x2 inci",
+      "cetak",
+      "4r",
+      "a4",
+      "300 dpi",
+    ],
+    quickPick: true,
   },
   {
     id: "image-to-pdf",
@@ -40,6 +94,21 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.IMAGE_TO_PDF,
     icon: Images,
     accent: "orange",
+    category: "konversi",
+    tags: ["Gambar", "PDF"],
+    keywords: [
+      "gambar ke pdf",
+      "image to pdf",
+      "jpg ke pdf",
+      "jpeg",
+      "png",
+      "webp",
+      "foto ke pdf",
+      "scan",
+      "konversi",
+      "convert",
+      "dokumen",
+    ],
   },
   {
     id: "pdf-merger",
@@ -49,6 +118,17 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_MERGER,
     icon: FileText,
     accent: "red",
+    category: "gabung-pisah",
+    tags: ["PDF"],
+    keywords: [
+      "gabung pdf",
+      "merge pdf",
+      "satukan pdf",
+      "combine",
+      "urutan",
+      "lampiran",
+    ],
+    quickPick: true,
   },
   {
     id: "pdf-splitter",
@@ -58,6 +138,16 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_SPLITTER,
     icon: Scissors,
     accent: "orange",
+    category: "gabung-pisah",
+    tags: ["PDF"],
+    keywords: [
+      "pisah pdf",
+      "split pdf",
+      "potong pdf",
+      "ambil halaman",
+      "extract",
+      "halaman",
+    ],
   },
   {
     id: "pdf-compressor",
@@ -67,6 +157,17 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_COMPRESSOR,
     icon: FileDown,
     accent: "red",
+    category: "kompres",
+    tags: ["PDF"],
+    keywords: [
+      "kompres pdf",
+      "compress pdf",
+      "kecilkan pdf",
+      "perkecil pdf",
+      "ukuran pdf",
+      "hemat",
+    ],
+    quickPick: true,
   },
   {
     id: "pdf-to-image",
@@ -76,6 +177,17 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_TO_IMAGE,
     icon: FileImage,
     accent: "orange",
+    category: "konversi",
+    tags: ["PDF", "JPG/PNG"],
+    keywords: [
+      "pdf ke gambar",
+      "pdf to image",
+      "jpg",
+      "png",
+      "konversi",
+      "convert",
+      "ekstrak halaman",
+    ],
   },
   {
     id: "pdf-to-word",
@@ -85,6 +197,18 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_TO_WORD,
     icon: FileType2,
     accent: "red",
+    category: "konversi",
+    tags: ["PDF", "Word"],
+    keywords: [
+      "pdf ke word",
+      "pdf to word",
+      "docx",
+      "word",
+      "edit",
+      "konversi",
+      "convert",
+    ],
+    quickPick: true,
   },
   {
     id: "image-compressor",
@@ -94,6 +218,21 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
     icon: ImageDown,
     accent: "orange",
+    category: "kompres",
+    tags: ["JPG/PNG/WebP"],
+    keywords: [
+      "kompres gambar",
+      "compress image",
+      "kecilkan gambar",
+      "perkecil foto",
+      "resize",
+      "ubah ukuran",
+      "jpg",
+      "jpeg",
+      "png",
+      "webp",
+      "kualitas",
+    ],
   },
   {
     id: "pdf-image-merger",
@@ -103,5 +242,26 @@ export const PDF_TOOLS: PdfTool[] = [
     href: ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER,
     icon: Combine,
     accent: "orange",
+    category: "gabung-pisah",
+    tags: ["PDF", "Gambar"],
+    keywords: [
+      "gabung pdf",
+      "gambar",
+      "merge",
+      "satukan",
+      "pdf dan gambar",
+      "jpg",
+      "png",
+      "webp",
+      "urutan",
+    ],
   },
 ];
+
+export function getToolCategory(id: ToolCategoryId) {
+  return TOOL_CATEGORIES.find((category) => category.id === id) ?? TOOL_CATEGORIES[0];
+}
+
+export function getToolByHref(href: string) {
+  return PDF_TOOLS.find((tool) => tool.href === href);
+}
