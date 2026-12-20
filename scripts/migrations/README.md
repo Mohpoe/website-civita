@@ -10,6 +10,11 @@ selalu di branch development lebih dulu, lalu di production.
 | `003_product_catalog.sql` | Kolom `slug`, `file_format`, `file_size` pada `products` + isi slug produk lama dan unique index. |
 | `004_service_pricing_attachments.sql` | Harga per bahasa (`services.prices`), nomor WhatsApp klien, tabel `service_order_attachments`, dan lampiran pada `service_messages`. |
 | `005_service_visuals.sql` | Kolom `icon`, `accent`, dan `tags` (maks. 2) pada `services` + backfill visual 8 layanan seed. |
+| `006_product_snapshot_metadata.sql` | Kolom `slug`, `file_format`, dan `file_size` pada `product_snapshots` agar arsip produk mempertahankan alamat publik dan metadata berkas. |
+
+> Jalankan migrasi sebelum men-deploy kode yang membaca kolom barunya. Misalnya,
+> migrasi `006` wajib dijalankan sebelum halaman admin/arsip produk memakai kolom
+> `slug` pada `product_snapshots`.
 
 ## Menjalankan di development
 
@@ -19,6 +24,7 @@ node --env-file=.env.local scripts/run-migration.mjs 002_services_orders_chat.sq
 node --env-file=.env.local scripts/run-migration.mjs 003_product_catalog.sql
 node --env-file=.env.local scripts/run-migration.mjs 004_service_pricing_attachments.sql
 node --env-file=.env.local scripts/run-migration.mjs 005_service_visuals.sql
+node --env-file=.env.local scripts/run-migration.mjs 006_product_snapshot_metadata.sql
 ```
 
 Skrip membaca `NEONDB_DATABASE_URL` dari `.env.local`. Driver HTTP Neon
@@ -34,7 +40,8 @@ dilewati otomatis oleh skrip (tetap aman saat dijalankan manual).
 5. Salin seluruh isi `003_product_catalog.sql`, jalankan.
 6. Salin seluruh isi `004_service_pricing_attachments.sql`, jalankan.
 7. Salin seluruh isi `005_service_visuals.sql`, jalankan.
-8. Verifikasi:
+8. Salin seluruh isi `006_product_snapshot_metadata.sql`, jalankan.
+9. Verifikasi:
 
 ```sql
 SELECT table_name
@@ -47,11 +54,18 @@ SELECT slug, name, price, prices, icon, accent, tags, is_active FROM services OR
 SELECT count(*) FILTER (WHERE slug IS NULL OR slug = '') AS produk_tanpa_slug,
        count(*) AS total_produk
 FROM products;
+
+SELECT column_name
+FROM information_schema.columns
+WHERE table_name = 'product_snapshots'
+  AND column_name IN ('slug', 'file_format', 'file_size')
+ORDER BY column_name;
 ```
 
-Hasil terakhir harus menunjukkan `produk_tanpa_slug = 0`.
+Hasil `produk_tanpa_slug` harus `0`, dan query kolom snapshot harus
+mengembalikan 3 baris: `file_format`, `file_size`, dan `slug`.
 
-Ketiganya memakai `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`,
+Semua migrasi memakai `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`,
 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, dan `ON CONFLICT DO NOTHING`,
 sehingga aman diulang tanpa menimpa harga atau pengaturan yang sudah diubah
 superadmin.
