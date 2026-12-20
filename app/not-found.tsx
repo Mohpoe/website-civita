@@ -25,7 +25,7 @@ export default function NotFound() {
         {/* Badge dekoratif */}
         <div className="absolute -right-3 -top-4 -rotate-6 border-2 border-ink bg-coral px-4 py-1 shadow-[3px_3px_0_0_var(--ink)]">
           <span className="font-heading text-xs font-bold uppercase tracking-widest text-on-accent">
-            Status: Nyasar
+            Halaman Tidak Ditemukan
           </span>
         </div>
 
@@ -35,16 +35,15 @@ export default function NotFound() {
         </div>
 
         <h1 className="font-heading text-4xl font-bold uppercase leading-none tracking-tight text-ink md:text-5xl">
-          Hmmm,{' '}
+          Halaman{' '}
           <span className="text-coral-deep underline decoration-ink decoration-4 underline-offset-8">
-            Nyasar
-          </span>{' '}
-          Bosku!?
+            Tidak Ditemukan
+          </span>
         </h1>
 
         <p className="mt-6 border-l-4 border-coral pl-4 text-base font-medium leading-relaxed text-ink-soft">
-          <em>Pergi ke pasar beli hadiah, halaman yang kamu buka gak tersedia.</em> Mungkin
-          udah dihapus atau dipindahin, mending balik ke halaman sebelumnya.
+          Halaman yang kamu buka tidak tersedia. Mungkin tautannya salah, sudah dihapus, atau
+          dipindahkan. Coba kembali ke halaman sebelumnya atau mulai dari beranda.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

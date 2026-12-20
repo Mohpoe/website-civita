@@ -29,7 +29,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: APP_CONFIG.NAME,
   tagline: APP_CONFIG.TAGLINE,
   description:
-    "Jasa pembuatan CV ATS-friendly, CV kreatif, surat lamaran, dan portfolio profesional. Desain rapi, siap kerja.",
+    "Jasa pembuatan CV ATS-friendly, resume, surat lamaran, dan cover letter. Template CV siap edit untuk berbagai profesi. Bahasa Indonesia & Inggris.",
   emailPrimary: APP_CONFIG.EMAIL,
   emailSupport: APP_CONFIG.EMAIL_GMAIL,
   whatsappNumber: APP_CONFIG.WHATSAPP,
@@ -39,7 +39,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logoUrl: APP_CONFIG.ASSETS.LOGO,
   heroHeadline: "Jasa Pembuatan CV & Resume ATS-friendly.",
   heroSubheadline:
-    "CV ATS-friendly, resume, surat lamaran, dan cover letter yang disusun tenaga profesional — bahasa Indonesia maupun Inggris.",
+    "CV ATS-friendly, resume, surat lamaran, dan cover letter yang disusun tenaga profesional dalam bahasa Indonesia maupun Inggris.",
   consultMessage: APP_CONFIG.CONSULT_MESSAGE,
 };
 

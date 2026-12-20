@@ -39,7 +39,7 @@ export default function TermsOfServicePage() {
               Syarat & Ketentuan
             </h1>
             <p className="text-sm leading-relaxed text-ink-soft md:text-base">
-              Terakhir diperbarui: <strong className="text-ink">November 2026</strong>.
+              Terakhir diperbarui: <strong className="text-ink">Desember 2026</strong>.
               Ketentuan ini berlaku saat kamu memesan jasa atau membeli produk
               digital di {APP_CONFIG.NAME}.
             </p>
@@ -203,7 +203,8 @@ export default function TermsOfServicePage() {
                   </li>
                   <li>
                     Tautan unduhan tersedia di halaman Pesanan Saya selama akun
-                    aktif. Simpan salinan berkasmu setelah mengunduh.
+                    aktif, jadi kamu bisa mengunduh ulang sepuasnya. Simpan
+                    salinan berkasmu sendiri setelah mengunduh.
                   </li>
                   <li>
                     Produk yang sudah dihapus dari katalog tetap bisa diunduh

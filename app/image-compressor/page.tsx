@@ -32,7 +32,7 @@ export default function ImageCompressorPage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Perkecil ukuran JPG, PNG, dan WebP dengan mengatur dimensi, kualitas,
-              dan format. Gambar di-encode ulang secara nyata di perangkat Anda,
+              dan format. Gambar di-encode ulang secara nyata di perangkatmu,
               tanpa diunggah ke server.
             </p>
           </header>
@@ -52,7 +52,7 @@ export default function ImageCompressorPage() {
               {
                 question: "Apakah gambar saya diunggah ke server?",
                 answer:
-                  "Tidak. Seluruh proses kompresi berjalan di browser Anda memakai canvas, jadi gambar tidak dikirim ke server CIVITA.",
+                  "Tidak. Seluruh proses kompresi berjalan di browsermu memakai canvas, jadi gambar tidak dikirim ke server CIVITA.",
               },
               {
                 question: "Apakah kompresinya nyata atau hanya menghapus metadata?",

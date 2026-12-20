@@ -88,7 +88,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "image-to-pdf",
-    name: "Image to PDF",
+    name: "Gambar ke PDF",
     shortName: "Gambar ke PDF",
     description: "Ubah foto atau scan dokumen pendukung (KTP, ijazah, sertifikat) menjadi berkas PDF yang rapi.",
     href: ROUTES.PDF_TOOLS.IMAGE_TO_PDF,
@@ -112,7 +112,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-merger",
-    name: "PDF Merger",
+    name: "Gabung PDF",
     shortName: "Gabung PDF",
     description: "Satukan CV, surat lamaran, dan lampiran ke dalam satu berkas PDF siap kirim.",
     href: ROUTES.PDF_TOOLS.PDF_MERGER,
@@ -132,7 +132,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-splitter",
-    name: "PDF Splitter",
+    name: "Pisah PDF",
     shortName: "Pisah PDF",
     description: "Ambil halaman tertentu dari dokumen, seperti ijazah atau transkrip, sesuai kebutuhan lamaran.",
     href: ROUTES.PDF_TOOLS.PDF_SPLITTER,
@@ -151,7 +151,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-compressor",
-    name: "PDF Compressor",
+    name: "Kompres PDF",
     shortName: "Kompres PDF",
     description: "Kecilkan ukuran PDF agar memenuhi batas unggah portal rekrutmen tanpa perlu aplikasi tambahan.",
     href: ROUTES.PDF_TOOLS.PDF_COMPRESSOR,
@@ -171,7 +171,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-to-image",
-    name: "PDF to Image",
+    name: "PDF ke Gambar",
     shortName: "PDF ke Gambar",
     description: "Konversi halaman PDF menjadi gambar JPG atau PNG saat format gambar diperlukan.",
     href: ROUTES.PDF_TOOLS.PDF_TO_IMAGE,
@@ -191,7 +191,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-to-word",
-    name: "PDF to Word",
+    name: "PDF ke Word",
     shortName: "PDF ke Word",
     description: "Ubah PDF menjadi dokumen Word yang bisa diedit, cocok untuk CV dan surat lamaran.",
     href: ROUTES.PDF_TOOLS.PDF_TO_WORD,
@@ -212,7 +212,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "image-compressor",
-    name: "Image Compressor",
+    name: "Kompres Gambar",
     shortName: "Kompres Gambar",
     description: "Kecilkan ukuran JPG, PNG, dan WebP dengan mengubah dimensi, kualitas, dan format secara nyata.",
     href: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
@@ -236,7 +236,7 @@ export const PDF_TOOLS: PdfTool[] = [
   },
   {
     id: "pdf-image-merger",
-    name: "PDF & Image Merger",
+    name: "Gabung PDF & Gambar",
     shortName: "Gabung PDF & Gambar",
     description: "Satukan PDF dan gambar (JPG, PNG, WebP) menjadi satu dokumen dengan urutan yang bisa diatur.",
     href: ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER,

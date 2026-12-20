@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { APP_CONFIG } from "@/lib/constants";
 
-export const SITE_TITLE = `${APP_CONFIG.NAME} – Jasa Bikin CV ATS-Friendly & Portfolio Profesional`;
+export const SITE_TITLE = `${APP_CONFIG.NAME} – Jasa Bikin CV ATS-Friendly & Template CV Siap Edit`;
 
 export const SITE_DESCRIPTION =
-  "Jasa pembuatan CV ATS-friendly, CV kreatif, surat lamaran, dan portfolio profesional. Desain rapi, siap kerja, mulai dari 13K.";
+  "Jasa pembuatan CV ATS-friendly, resume, surat lamaran, dan cover letter. Template CV siap edit untuk berbagai profesi. Bahasa Indonesia & Inggris.";
 
 export const OG_IMAGE = {
   url: "/opengraph-image",

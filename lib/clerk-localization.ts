@@ -15,7 +15,7 @@ import type { LocalizationResource } from "@clerk/shared/types";
  */
 const overrides = {
   actionBlocked: {
-    subtitle: "Demi keamanan Anda, permintaan ini tidak dapat diselesaikan.",
+    subtitle: "Demi keamananmu, permintaan ini tidak dapat diselesaikan.",
     title: "Permintaan tidak dapat kami selesaikan",
     traceIdLabel: "Referensi",
   },
@@ -36,7 +36,7 @@ const overrides = {
   badge__upcomingPlan: "Akan datang",
 
   formFieldInputPlaceholder__apiKeyDescription:
-    "Jelaskan alasan Anda membuat kunci ini",
+    "Jelaskan alasan kamu membuat kunci ini",
   formFieldInputPlaceholder__apiKeyExpirationDate: "Pilih tanggal",
   formFieldInputPlaceholder__apiKeyName: "Masukkan nama kunci rahasia",
   formFieldInputPlaceholder__backupCode: "Masukkan kode cadangan",
@@ -59,24 +59,24 @@ const overrides = {
     action__allow: "Izinkan",
     action__deny: "Tolak",
     offlineAccessNotice:
-      " Anda akan tetap masuk hingga keluar atau mencabut akses.",
+      " Kamu akan tetap masuk sampai keluar atau mencabut akses.",
     redirectNotice:
-      "Jika Anda mengizinkan akses, aplikasi ini akan mengarahkan Anda ke {{domainAction}}.",
+      "Kalau kamu mengizinkan akses, aplikasi ini akan mengarahkanmu ke {{domainAction}}.",
     redirectUriModal: {
       subtitle:
-        "Pastikan Anda memercayai {{applicationName}} dan URL ini benar milik {{applicationName}}.",
+        "Pastikan kamu memercayai {{applicationName}} dan URL ini benar milik {{applicationName}}.",
       title: "URL pengalihan",
     },
     scopeList: {
       privateMetadata:
-        "Metadata privat Anda yang diatur oleh {{applicationName}}, yang mungkin berisi informasi sensitif",
+        "Metadata privatmu yang diatur oleh {{applicationName}}, yang mungkin berisi informasi sensitif",
       title: "Ini akan memberi {{applicationName}} akses ke:",
     },
     subtitle:
       "ingin mengakses {{applicationName}} atas nama {{identifier}}",
     viewFullUrl: "Lihat URL lengkap",
     warning:
-      "Pastikan Anda memercayai {{applicationName}} ({{domainAction}}). Anda mungkin membagikan data sensitif ke situs atau aplikasi ini.",
+      "Pastikan kamu memercayai {{applicationName}} ({{domainAction}}). Kamu mungkin membagikan data sensitif ke situs atau aplikasi ini.",
   },
 
   organizationSwitcher: {
@@ -86,18 +86,18 @@ const overrides = {
 
   reverification: {
     alternativeMethods: {
-      blockButton__passkey: "Gunakan passkey Anda",
+      blockButton__passkey: "Gunakan passkey-mu",
     },
     passkey: {
-      blockButton__passkey: "Gunakan passkey Anda",
+      blockButton__passkey: "Gunakan passkey-mu",
       subtitle:
-        "Menggunakan passkey memastikan identitas Anda. Perangkat Anda mungkin meminta sidik jari, wajah, atau kunci layar.",
-      title: "Gunakan passkey Anda",
+        "Menggunakan passkey memastikan identitasmu. Perangkatmu mungkin meminta sidik jari, wajah, atau kunci layar.",
+      title: "Gunakan passkey-mu",
     },
     passkeyMfa: {
-      blockButton__passkey: "Gunakan passkey Anda",
+      blockButton__passkey: "Gunakan passkey-mu",
       subtitle:
-        "Menggunakan passkey memastikan itu Anda. Perangkat Anda mungkin meminta sidik jari, wajah, atau kunci layar.",
+        "Menggunakan passkey memastikan itu kamu. Perangkatmu mungkin meminta sidik jari, wajah, atau kunci layar.",
       title: "Verifikasi diperlukan",
     },
   },
@@ -107,7 +107,7 @@ const overrides = {
       formTitle: "Kode verifikasi",
       resendButton: "Belum menerima kode? Kirim ulang",
       subtitle: "untuk melanjutkan ke {{applicationName}}",
-      title: "Periksa {{provider}} Anda",
+      title: "Periksa {{provider}} milikmu",
     },
     emailLink: {
       verifiedTransferable: {
@@ -124,8 +124,8 @@ const overrides = {
     },
     passkeyMfa: {
       subtitle:
-        "Menggunakan passkey memastikan itu Anda. Perangkat Anda mungkin meminta sidik jari, wajah, atau kunci layar.",
-      title: "Gunakan passkey Anda",
+        "Menggunakan passkey memastikan itu kamu. Perangkatmu mungkin meminta sidik jari, wajah, atau kunci layar.",
+      title: "Gunakan passkey-mu",
     },
     passwordCompromised: {
       title: "Kata sandi bocor",
@@ -136,25 +136,25 @@ const overrides = {
     protectCheck: {
       loading: "Memuat…",
       retryButton: "Coba lagi",
-      subtitle: "Mohon tunggu sementara kami memverifikasi permintaan Anda.",
-      title: "Memverifikasi permintaan Anda",
+      subtitle: "Mohon tunggu sementara kami memverifikasi permintaanmu.",
+      title: "Memverifikasi permintaanmu",
     },
     ssoBypass: {
       actionLink: "Tidak bisa memakai SSO?",
       code: {
         resendButton: "Belum menerima kode? Kirim ulang",
         subtitle: "untuk melanjutkan ke {{applicationName}}",
-        title: "Periksa email Anda",
+        title: "Periksa emailmu",
       },
       notice:
-        "Organisasi Anda mewajibkan single sign-on. Melanjutkan tanpa itu akan dicatat.",
+        "Organisasimu mewajibkan single sign-on. Melanjutkan tanpa itu akan dicatat.",
     },
     start: {
       alternativePhoneCodeProvider: {
         actionLink: "Gunakan metode lain",
         label: "Nomor telepon {{provider}}",
         subtitle:
-          "Masukkan nomor telepon Anda untuk menerima kode verifikasi di {{provider}}.",
+          "Masukkan nomor teleponmu untuk menerima kode verifikasi di {{provider}}.",
         title: "Masuk ke {{applicationName}} dengan {{provider}}",
       },
       titleCombined: "Lanjutkan ke {{applicationName}}",
@@ -164,8 +164,8 @@ const overrides = {
   signUp: {
     alternativePhoneCodeProvider: {
       resendButton: "Belum menerima kode? Kirim ulang",
-      subtitle: "Masukkan kode verifikasi yang dikirim ke {{provider}} Anda",
-      title: "Verifikasi {{provider}} Anda",
+      subtitle: "Masukkan kode verifikasi yang dikirim ke {{provider}} milikmu",
+      title: "Verifikasi {{provider}} milikmu",
     },
     enterpriseConnections: {
       subtitle: "Pilih akun perusahaan untuk melanjutkan.",
@@ -174,15 +174,15 @@ const overrides = {
     protectCheck: {
       loading: "Memuat…",
       retryButton: "Coba lagi",
-      subtitle: "Mohon tunggu sementara kami memverifikasi permintaan Anda.",
-      title: "Memverifikasi permintaan Anda",
+      subtitle: "Mohon tunggu sementara kami memverifikasi permintaanmu.",
+      title: "Memverifikasi permintaanmu",
     },
     start: {
       alternativePhoneCodeProvider: {
         actionLink: "Gunakan metode lain",
         label: "Nomor telepon {{provider}}",
         subtitle:
-          "Masukkan nomor telepon Anda untuk menerima kode verifikasi di {{provider}}.",
+          "Masukkan nomor teleponmu untuk menerima kode verifikasi di {{provider}}.",
         title: "Daftar ke {{applicationName}} dengan {{provider}}",
       },
     },
@@ -195,7 +195,7 @@ const overrides = {
       actionText: "Masuk sebagai {{identifier}}",
     },
     subtitle:
-      "Akun Anda memerlukan kata sandi baru sebelum dapat melanjutkan",
+      "Akunmu memerlukan kata sandi baru sebelum bisa melanjutkan",
     title: "Atur ulang kata sandi",
   },
 
@@ -214,13 +214,13 @@ const overrides = {
       addPhoneNumber: "Tambahkan nomor telepon",
       cancel: "Batal",
       subtitle:
-        "Pilih nomor telepon yang ingin Anda gunakan untuk verifikasi dua langkah lewat kode SMS",
+        "Pilih nomor telepon yang ingin kamu pakai untuk verifikasi dua langkah lewat kode SMS",
       success: {
         finishButton: "Lanjutkan",
         message1:
-          "Verifikasi dua langkah kini aktif. Saat masuk, Anda perlu memasukkan kode verifikasi yang dikirim ke nomor telepon ini sebagai langkah tambahan.",
+          "Verifikasi dua langkah kini aktif. Saat masuk, kamu perlu memasukkan kode verifikasi yang dikirim ke nomor telepon ini sebagai langkah tambahan.",
         message2:
-          "Simpan kode cadangan ini di tempat yang aman. Jika Anda kehilangan akses ke perangkat autentikasi, kode cadangan dapat dipakai untuk masuk.",
+          "Simpan kode cadangan ini di tempat yang aman. Kalau kamu kehilangan akses ke perangkat autentikasi, kode cadangan bisa dipakai untuk masuk.",
         title: "Verifikasi kode SMS aktif",
       },
       title: "Tambahkan verifikasi kode SMS",
@@ -229,7 +229,7 @@ const overrides = {
         formTitle: "Kode verifikasi",
         resendButton: "Belum menerima kode? Kirim ulang",
         subtitle: "Masukkan kode verifikasi yang dikirim ke",
-        title: "Verifikasi nomor telepon Anda",
+        title: "Verifikasi nomor teleponmu",
       },
     },
     start: {
@@ -238,7 +238,7 @@ const overrides = {
         totp: "Aplikasi autentikator",
       },
       subtitle:
-        "Pilih metode yang Anda inginkan untuk melindungi akun dengan lapisan keamanan ekstra",
+        "Pilih metode yang kamu inginkan untuk melindungi akun dengan lapisan keamanan ekstra",
       title: "Siapkan verifikasi dua langkah",
     },
     totpCode: {
@@ -248,18 +248,18 @@ const overrides = {
         formButtonPrimary: "Lanjutkan",
         formButtonReset: "Batal",
         infoText__ableToScan:
-          "Siapkan metode masuk baru di aplikasi autentikator Anda dan pindai kode QR berikut untuk menautkannya ke akun Anda.",
+          "Siapkan metode masuk baru di aplikasi autentikatormu dan pindai kode QR berikut untuk menautkannya ke akunmu.",
         infoText__unableToScan:
-          "Siapkan metode masuk baru di autentikator Anda dan masukkan kunci di bawah ini.",
+          "Siapkan metode masuk baru di autentikatormu dan masukkan kunci di bawah ini.",
         inputLabel__unableToScan1:
-          "Pastikan kata sandi berbasis waktu atau sekali pakai aktif, lalu selesaikan penautan akun Anda.",
+          "Pastikan kata sandi berbasis waktu atau sekali pakai aktif, lalu selesaikan penautan akunmu.",
       },
       success: {
         finishButton: "Lanjutkan",
         message1:
-          "Verifikasi dua langkah kini aktif. Saat masuk, Anda perlu memasukkan kode verifikasi dari autentikator ini sebagai langkah tambahan.",
+          "Verifikasi dua langkah kini aktif. Saat masuk, kamu perlu memasukkan kode verifikasi dari autentikator ini sebagai langkah tambahan.",
         message2:
-          "Simpan kode cadangan ini di tempat yang aman. Jika Anda kehilangan akses ke perangkat autentikasi, kode cadangan dapat dipakai untuk masuk.",
+          "Simpan kode cadangan ini di tempat yang aman. Kalau kamu kehilangan akses ke perangkat autentikasi, kode cadangan bisa dipakai untuk masuk.",
         title: "Verifikasi aplikasi autentikator aktif",
       },
       title: "Tambahkan aplikasi autentikator",
@@ -267,7 +267,7 @@ const overrides = {
         formButtonPrimary: "Lanjutkan",
         formButtonReset: "Batal",
         formTitle: "Kode verifikasi",
-        subtitle: "Masukkan kode verifikasi yang dibuat oleh autentikator Anda",
+        subtitle: "Masukkan kode verifikasi yang dibuat oleh autentikatormu",
         title: "Tambahkan aplikasi autentikator",
       },
     },
@@ -278,26 +278,26 @@ const overrides = {
       "Tindakan ini tidak dapat diselesaikan. Coba lagi nanti atau hubungi dukungan jika masalah berlanjut.",
     api_key_name_already_exists: "Nama kunci API sudah dipakai.",
     api_key_usage_exceeded:
-      "Batas penggunaan Anda telah tercapai. Batas dapat dihapus dengan meningkatkan ke paket berbayar.",
+      "Batas penggunaanmu telah tercapai. Batas dapat dihapus dengan meningkatkan ke paket berbayar.",
     form_new_password_matches_current:
       "Kata sandi baru tidak boleh sama dengan kata sandi saat ini.",
     form_password_length_too_short:
-      "Kata sandi Anda terlalu pendek. Minimal 8 karakter.",
+      "Kata sandimu terlalu pendek. Minimal 8 karakter.",
     form_password_matches_identifier:
-      "Kata sandi tidak boleh sama dengan alamat email, nomor telepon, atau nama pengguna Anda. Demi keamanan akun, gunakan kata sandi lain.",
+      "Kata sandi tidak boleh sama dengan alamat email, nomor telepon, atau nama penggunamu. Demi keamanan akun, gunakan kata sandi lain.",
     form_password_untrusted__sign_in:
-      "Kata sandi Anda mungkin bocor. Untuk melindungi akun, lanjutkan dengan metode masuk lain. Anda wajib mengatur ulang kata sandi setelah masuk.",
+      "Kata sandimu mungkin bocor. Untuk melindungi akun, lanjutkan dengan metode masuk lain. Kamu wajib mengatur ulang kata sandi setelah masuk.",
     form_username_invalid_length:
       "Nama pengguna harus terdiri dari {{min_length}}–{{max_length}} karakter.",
     insufficient_seats_change_plan:
-      "Organisasi Anda tidak memiliki cukup kursi untuk mengundang anggota sebanyak itu. Ganti ke paket yang mendukung jumlah anggota tersebut.",
+      "Organisasimu tidak memiliki cukup kursi untuk mengundang anggota sebanyak itu. Ganti ke paket yang mendukung jumlah anggota tersebut.",
     insufficient_seats_contact_support:
-      "Organisasi Anda tidak memiliki cukup kursi untuk mengundang anggota sebanyak itu. Hubungi dukungan.",
-    oauth_access_denied: "Anda tidak memberikan akses ke akun Anda.",
+      "Organisasimu tidak memiliki cukup kursi untuk mengundang anggota sebanyak itu. Hubungi dukungan.",
+    oauth_access_denied: "Kamu tidak memberikan akses ke akunmu.",
     organization_not_found_or_unauthorized:
-      "Anda bukan lagi anggota organisasi ini. Pilih atau buat organisasi lain.",
+      "Kamu bukan lagi anggota organisasi ini. Pilih atau buat organisasi lain.",
     organization_not_found_or_unauthorized_with_create_organization_disabled:
-      "Anda bukan lagi anggota organisasi ini. Silakan pilih organisasi lain.",
+      "Kamu bukan lagi anggota organisasi ini. Silakan pilih organisasi lain.",
     protect_check_execution_failed:
       "Verifikasi tidak selesai. Silakan coba lagi.",
     protect_check_invalid_script:
@@ -319,7 +319,7 @@ const overrides = {
     ticket_invalid_code:
       "Tautan ini tidak lagi valid atau sudah dipakai. Mulai lagi atau minta tautan baru.",
     too_many_unverified_identifications:
-      "Terlalu banyak verifikasi tertunda di akun ini. Hapus alamat email, nomor telepon, atau dompet yang tidak lagi Anda perlukan, atau tunggu beberapa menit hingga pengaturan passkey yang belum selesai kedaluwarsa, lalu coba lagi.",
+      "Terlalu banyak verifikasi tertunda di akun ini. Hapus alamat email, nomor telepon, atau dompet yang tidak lagi kamu perlukan, atau tunggu beberapa menit sampai pengaturan passkey yang belum selesai kedaluwarsa, lalu coba lagi.",
     web3_missing_identifier:
       "Ekstensi Dompet Web3 tidak ditemukan. Pasang salah satu untuk melanjutkan.",
   },
@@ -336,7 +336,7 @@ const overrides = {
         formSubtitle: "Selesaikan proses masuk dengan {{identifier}}",
       },
       formHint:
-        "Anda perlu memverifikasi alamat email ini sebelum dapat ditambahkan ke akun Anda.",
+        "Kamu perlu memverifikasi alamat email ini sebelum bisa ditambahkan ke akunmu.",
     },
     mfaPhoneCodePage: {
       backButton: "Gunakan nomor yang ada",
@@ -345,7 +345,7 @@ const overrides = {
         messageLine1:
           "{{identifier}} tidak akan lagi menerima kode verifikasi saat masuk.",
         messageLine2:
-          "Keamanan akun Anda mungkin berkurang. Yakin ingin melanjutkan?",
+          "Keamanan akunmu mungkin berkurang. Yakin ingin melanjutkan?",
         successMessage:
           "Verifikasi dua langkah lewat kode SMS telah dihapus untuk {{mfaPhoneCode}}",
         title: "Hapus verifikasi dua langkah",
@@ -355,9 +355,9 @@ const overrides = {
       subtitle__unavailablePhoneNumbers:
         "Tidak ada nomor telepon yang tersedia untuk verifikasi dua langkah lewat kode SMS. Silakan tambahkan nomor baru.",
       successMessage1:
-        "Saat masuk, Anda perlu memasukkan kode verifikasi yang dikirim ke nomor telepon ini sebagai langkah tambahan.",
+        "Saat masuk, kamu perlu memasukkan kode verifikasi yang dikirim ke nomor telepon ini sebagai langkah tambahan.",
       successMessage2:
-        "Simpan kode cadangan ini di tempat yang aman. Jika Anda kehilangan akses ke perangkat autentikasi, kode cadangan dapat dipakai untuk masuk.",
+        "Simpan kode cadangan ini di tempat yang aman. Kalau kamu kehilangan akses ke perangkat autentikasi, kode cadangan bisa dipakai untuk masuk.",
       successTitle: "Verifikasi kode SMS aktif",
       title: "Tambahkan verifikasi kode SMS",
     },
@@ -366,28 +366,28 @@ const overrides = {
         buttonAbleToScan__nonPrimary: "Pindai kode QR",
         buttonUnableToScan__nonPrimary: "Tidak bisa memindai kode QR?",
         infoText__ableToScan:
-          "Siapkan metode masuk baru di aplikasi autentikator Anda dan pindai kode QR berikut untuk menautkannya ke akun Anda.",
+          "Siapkan metode masuk baru di aplikasi autentikatormu dan pindai kode QR berikut untuk menautkannya ke akunmu.",
         infoText__unableToScan:
-          "Siapkan metode masuk baru di autentikator Anda dan masukkan kunci di bawah ini.",
+          "Siapkan metode masuk baru di autentikatormu dan masukkan kunci di bawah ini.",
         inputLabel__unableToScan1:
-          "Pastikan kata sandi berbasis waktu atau sekali pakai aktif, lalu selesaikan penautan akun Anda.",
+          "Pastikan kata sandi berbasis waktu atau sekali pakai aktif, lalu selesaikan penautan akunmu.",
         inputLabel__unableToScan2:
-          "Alternatifnya, jika autentikator Anda mendukung URI TOTP, Anda juga dapat menyalin URI lengkapnya.",
+          "Alternatifnya, kalau autentikatormu mendukung URI TOTP, kamu juga bisa menyalin URI lengkapnya.",
       },
       removeResource: {
         messageLine1:
           "Kode verifikasi dari autentikator ini tidak lagi diperlukan saat masuk.",
         messageLine2:
-          "Keamanan akun Anda mungkin berkurang. Yakin ingin melanjutkan?",
+          "Keamanan akunmu mungkin berkurang. Yakin ingin melanjutkan?",
         successMessage:
           "Verifikasi dua langkah lewat aplikasi autentikator telah dihapus.",
         title: "Hapus verifikasi dua langkah",
       },
       successMessage:
-        "Verifikasi dua langkah kini aktif. Saat masuk, Anda perlu memasukkan kode verifikasi dari autentikator ini sebagai langkah tambahan.",
+        "Verifikasi dua langkah kini aktif. Saat masuk, kamu perlu memasukkan kode verifikasi dari autentikator ini sebagai langkah tambahan.",
       title: "Tambahkan aplikasi autentikator",
       verifySubtitle:
-        "Masukkan kode verifikasi yang dibuat oleh autentikator Anda",
+        "Masukkan kode verifikasi yang dibuat oleh autentikatormu",
       verifyTitle: "Kode verifikasi",
     },
     mobileButton__menu: "Menu",
@@ -401,7 +401,7 @@ const overrides = {
         title: "Hapus passkey",
       },
       subtitle__rename:
-        "Anda dapat mengubah nama passkey agar lebih mudah ditemukan.",
+        "Kamu bisa mengubah nama passkey agar lebih mudah ditemukan.",
       title__rename: "Ganti nama passkey",
     },
     plansPage: {
@@ -494,7 +494,7 @@ const overrides = {
       },
     },
     usernamePage: {
-      successMessage: "Nama pengguna Anda telah diperbarui.",
+      successMessage: "Nama penggunamu telah diperbarui.",
       title__set: "Atur nama pengguna",
       title__update: "Perbarui nama pengguna",
     },
@@ -502,14 +502,14 @@ const overrides = {
       removeResource: {
         messageLine1: "{{identifier}} akan dihapus dari akun ini.",
         messageLine2:
-          "Anda tidak akan bisa lagi masuk menggunakan dompet web3 ini.",
-        successMessage: "{{web3Wallet}} telah dihapus dari akun Anda.",
+          "Kamu tidak akan bisa lagi masuk menggunakan dompet web3 ini.",
+        successMessage: "{{web3Wallet}} telah dihapus dari akunmu.",
         title: "Hapus dompet web3",
       },
       subtitle__availableWallets:
-        "Pilih dompet web3 untuk dihubungkan ke akun Anda.",
+        "Pilih dompet web3 untuk dihubungkan ke akunmu.",
       subtitle__unavailableWallets: "Tidak ada dompet web3 yang tersedia.",
-      successMessage: "Dompet telah ditambahkan ke akun Anda.",
+      successMessage: "Dompet telah ditambahkan ke akunmu.",
       title: "Tambahkan dompet web3",
       web3WalletButtonsBlockButton: "{{provider|titleize}}",
     },

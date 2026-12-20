@@ -16,7 +16,7 @@ const BENEFITS = [
   "Disusun custom dari data dan pengalamanmu.",
   "Format rapi dan siap dikirim ke HR.",
   "Hasil akhir bisa diunduh dari halaman Pesanan Jasa.",
-  "Bisa berdiskusi dengan admin lewat chat pesanan.",
+  "Revisi minor maksimal 48 jam setelah draf pertama.",
 ] as const;
 
 const STEPS = [
@@ -36,7 +36,7 @@ const STEPS = [
   {
     title: "Terima hasil",
     description:
-      "Admin mengerjakan pesananmu dan hasilnya bisa diunduh dari halaman Pesanan Jasa.",
+      "Admin mengerjakan pesananmu. Hasil bisa diunduh dari halaman Pesanan Jasa.",
   },
 ] as const;
 
@@ -224,6 +224,11 @@ export function ServiceDetail({
                 </div>
               ) : null}
             </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+              Estimasi pengerjaan: rata-rata 1–3 hari kerja setelah data lengkap
+              dan pembayaran diterima.
+            </p>
 
             <div className="mt-5">
               <ServiceOrderButton service={service} />

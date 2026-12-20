@@ -32,7 +32,7 @@ export default function PdfCompressorPage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Perkecil ukuran file PDF tanpa mengunggahnya ke mana pun. Semua
-              diproses di perangkat Anda.
+              diproses di perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />
@@ -44,19 +44,19 @@ export default function PdfCompressorPage() {
             steps={[
               "Klik area unggah lalu pilih satu file PDF. Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Pilih preset kompresi: Ekstrim untuk file paling kecil, Direkomendasikan untuk keseimbangan, atau Kustom untuk mengatur kualitas sendiri.",
-              "Klik tombol Kompres PDF dan tunggu proses selesai. Semua berjalan di browser Anda.",
+              "Klik tombol Kompres PDF dan tunggu proses selesai. Semua berjalan di browsermu.",
               "Bandingkan ukuran sebelum dan sesudah, lalu unduh file PDF hasil kompresi.",
             ]}
             faqs={[
               {
                 question: "Berapa ukuran file PDF maksimal yang bisa dikompres?",
                 answer:
-                  "Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah). Karena diproses di browser, file yang sangat besar bisa memakan waktu lebih lama tergantung perangkat Anda.",
+                  "Batas ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah). Karena diproses di browser, file yang sangat besar bisa memakan waktu lebih lama tergantung perangkatmu.",
               },
               {
                 question: "Apakah file PDF saya diunggah ke server?",
                 answer:
-                  "Tidak. Kompresi berjalan sepenuhnya di perangkat Anda, jadi isi dokumen tidak pernah dikirim ke server CIVITA.",
+                  "Tidak. Kompresi berjalan sepenuhnya di perangkatmu, jadi isi dokumen tidak pernah dikirim ke server CIVITA.",
               },
               {
                 question: "Apa pengaruh pilihan preset terhadap hasil?",

@@ -25,7 +25,8 @@ function CrossNavToolCard({ tool }: { tool: PdfTool }) {
       <div className="min-w-0 flex-1">
         <div className="text-sm font-bold leading-tight">{tool.name}</div>
         <div className="mt-0.5 text-xs leading-snug text-ink-soft">
-          {tool.shortName} · {categoryLabel}
+          {tool.shortName !== tool.name ? `${tool.shortName} · ` : ""}
+          {categoryLabel}
         </div>
       </div>
       <ArrowRight className="size-4 shrink-0 opacity-60 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />

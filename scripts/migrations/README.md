@@ -11,6 +11,7 @@ selalu di branch development lebih dulu, lalu di production.
 | `004_service_pricing_attachments.sql` | Harga per bahasa (`services.prices`), nomor WhatsApp klien, tabel `service_order_attachments`, dan lampiran pada `service_messages`. |
 | `005_service_visuals.sql` | Kolom `icon`, `accent`, dan `tags` (maks. 2) pada `services` + backfill visual 8 layanan seed. |
 | `006_product_snapshot_metadata.sql` | Kolom `slug`, `file_format`, dan `file_size` pada `product_snapshots` agar arsip produk mempertahankan alamat publik dan metadata berkas. |
+| `007_copywriting_catalog.sql` | Penyelarasan copywriting katalog: nama/deskripsi kategori (termasuk label `Worksheet Anak`), deskripsi situs, serta judul, deskripsi, daftar isi, format, dan ukuran 53 produk aktif. |
 
 > Jalankan migrasi sebelum men-deploy kode yang membaca kolom barunya. Misalnya,
 > migrasi `006` wajib dijalankan sebelum halaman admin/arsip produk memakai kolom
@@ -25,6 +26,7 @@ node --env-file=.env.local scripts/run-migration.mjs 003_product_catalog.sql
 node --env-file=.env.local scripts/run-migration.mjs 004_service_pricing_attachments.sql
 node --env-file=.env.local scripts/run-migration.mjs 005_service_visuals.sql
 node --env-file=.env.local scripts/run-migration.mjs 006_product_snapshot_metadata.sql
+node --env-file=.env.local scripts/run-migration.mjs 007_copywriting_catalog.sql
 ```
 
 Skrip membaca `NEONDB_DATABASE_URL` dari `.env.local`. Driver HTTP Neon
@@ -41,7 +43,8 @@ dilewati otomatis oleh skrip (tetap aman saat dijalankan manual).
 6. Salin seluruh isi `004_service_pricing_attachments.sql`, jalankan.
 7. Salin seluruh isi `005_service_visuals.sql`, jalankan.
 8. Salin seluruh isi `006_product_snapshot_metadata.sql`, jalankan.
-9. Verifikasi:
+9. Salin seluruh isi `007_copywriting_catalog.sql`, jalankan.
+10. Verifikasi:
 
 ```sql
 SELECT table_name
@@ -60,10 +63,19 @@ FROM information_schema.columns
 WHERE table_name = 'product_snapshots'
   AND column_name IN ('slug', 'file_format', 'file_size')
 ORDER BY column_name;
+
+SELECT slug, name, description FROM categories ORDER BY id;
+
+SELECT count(*) FILTER (WHERE trim(title) <> title) AS judul_berspasi,
+       count(*) FILTER (WHERE file_format IS NULL OR file_size IS NULL) AS produk_tanpa_metadata_berkas,
+       count(*) AS total_produk
+FROM products
+WHERE is_active = true;
 ```
 
-Hasil `produk_tanpa_slug` harus `0`, dan query kolom snapshot harus
-mengembalikan 3 baris: `file_format`, `file_size`, dan `slug`.
+Hasil `produk_tanpa_slug` harus `0`, query kolom snapshot harus
+mengembalikan 3 baris: `file_format`, `file_size`, dan `slug`. Setelah migrasi
+`007`, `judul_berspasi` dan `produk_tanpa_metadata_berkas` juga harus `0`.
 
 Semua migrasi memakai `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`,
 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, dan `ON CONFLICT DO NOTHING`,
@@ -79,3 +91,7 @@ superadmin.
   Basic 45.000, Surat Resign 35.000, Invoice & Berkas Lain 50.000.
 - Webhook Midtrans memilih tabel berdasarkan awalan `order_id`: `SVC-` untuk
   pesanan jasa, sisanya pesanan produk digital.
+- Migrasi `007` menulis ulang copy produk aktif berdasarkan `id` dan `slug`.
+  Aman diulang dengan hasil yang sama, tetapi jalankan sekali sebelum admin
+  mengubah copy produk secara manual. Harga, slug, status aktif, gambar, URL
+  berkas, pesanan, dan testimoni tidak diubah.

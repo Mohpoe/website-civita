@@ -437,7 +437,7 @@ export default function PdfToWordTool() {
           void refreshQuota();
           toast.add({
             type: "success",
-            description: "Konversi selesai. Silakan unduh file Word Anda.",
+            description: "Konversi selesai. Silakan unduh berkas Word-mu.",
           });
           return;
         }
@@ -725,7 +725,7 @@ export default function PdfToWordTool() {
 function QuotaLimitCta() {
   return (
     <div className="space-y-2 rounded-md border-2 border-ink/40 bg-paper px-4 py-3">
-      <p className="text-sm font-bold">Kuota gratis Anda sudah habis</p>
+      <p className="text-sm font-bold">Kuota gratismu sudah habis</p>
       <p className="text-xs text-muted-foreground">
         Masuk dengan akun CIVITA atau lihat produk digital untuk mendapatkan
         kuota tambahan.

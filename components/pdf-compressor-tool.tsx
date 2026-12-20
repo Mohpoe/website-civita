@@ -310,7 +310,7 @@ export default function DashboardPdfCompressor() {
           <CardHeader>
             <CardTitle className="text-sm font-normal">Pilihan Kompresi</CardTitle>
             <CardDescription>
-              Pilih tingkat kompresi sesuai kebutuhan Anda
+              Pilih tingkat kompresi sesuai kebutuhanmu
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

@@ -32,7 +32,7 @@ export default function PdfToImagePage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Ubah setiap halaman PDF menjadi gambar JPG atau PNG berkualitas
-              tinggi. Semua diproses di perangkat Anda.
+              tinggi. Semua diproses di perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />

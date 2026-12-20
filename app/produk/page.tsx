@@ -4,6 +4,7 @@ import {
 } from "@/components/products/product-catalog";
 import { APP_CONFIG } from "@/lib/constants";
 import { getActiveProducts } from "@/lib/products";
+import { isWorksheetCategory } from "@/lib/product-categories";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
@@ -25,6 +26,9 @@ export const revalidate = 3600;
 
 export default async function ProductsPage() {
   const products = await getActiveProducts();
+  const careerProducts = products.filter(
+    (product) => !isWorksheetCategory(product.category?.slug),
+  );
 
   // Hanya field yang dibutuhkan katalog yang dikirim ke client. `file_url`
   // dan field privat lain tidak pernah ikut terserialisasi.
@@ -45,8 +49,8 @@ export default async function ProductsPage() {
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Katalog Template CIVITA",
-    itemListElement: products.map((product, index) => ({
+    name: "Katalog Template Karier CIVITA",
+    itemListElement: careerProducts.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: product.title,

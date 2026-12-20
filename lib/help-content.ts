@@ -49,7 +49,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         title: "Sebelum membeli",
         paragraphs: [
           "Semua produk bisa dilihat tanpa akun. Kamu baru perlu masuk saat menekan tombol beli.",
-          "Buka halaman Produk, lalu pilih template yang sesuai. Di halaman detail kamu bisa melihat deskripsi, format berkas, ukuran, dan contoh isi.",
+          "Buka halaman Produk, lalu pilih template yang sesuai. Di halaman detail kamu bisa melihat deskripsi, format berkas, ukuran bila tersedia, dan contoh isi.",
         ],
         bullets: [
           "Perhatikan format berkas: PDF cocok untuk dikirim, DOCX atau Canva cocok untuk diedit.",
@@ -82,7 +82,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Klik Unduh Berkas dan simpan salinannya di perangkatmu.",
         ],
         note:
-          "Tautan unduhan tetap tersedia selama akunmu aktif, tetapi sebaiknya simpan salinan sendiri agar aman.",
+          "Tautan unduhan tetap tersedia selama akunmu aktif, jadi kamu bisa mengunduh ulang sepuasnya. Tetap simpan salinan sendiri agar aman.",
       },
       {
         id: "kendala",
@@ -115,7 +115,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         question: "Berapa lama saya bisa mengunduh produk?",
         answer:
-          "Selama akunmu aktif, tautan unduhan tetap ada di halaman Pesanan Saya → Produk. Tetap disarankan menyimpan salinan berkas setelah membeli.",
+          "Selama akunmu aktif, kamu bisa mengunduh ulang sepuasnya dari halaman Pesanan Saya → Produk. Simpan salinan berkas setelah membeli.",
       },
       {
         question: "Apakah produk bisa diretur?",
@@ -138,7 +138,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         id: "memilih",
         title: "Memilih layanan",
         paragraphs: [
-          "Halaman Jasa berisi layanan yang bisa dipesan, misalnya CV ATS Friendly, resume, surat lamaran, atau cover letter. Setiap layanan punya harga tetap dan estimasi pengerjaan.",
+          "CV ATS-friendly, resume, surat lamaran, atau cover letter. Setiap layanan punya harga tetap dan estimasi pengerjaan.",
           "Buka detail layanan untuk melihat apa saja yang kamu dapat, contoh hasil, dan informasi berkas yang perlu disiapkan.",
         ],
       },

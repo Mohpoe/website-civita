@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
               Kebijakan Privasi
             </h1>
             <p className="text-sm leading-relaxed text-ink-soft md:text-base">
-              Terakhir diperbarui: <strong className="text-ink">November 2026</strong>.
+              Terakhir diperbarui: <strong className="text-ink">Desember 2026</strong>.
               Kami menjelaskan data apa yang kami kumpulkan, mengapa data itu
               dibutuhkan, dan bagaimana kamu bisa meminta penghapusannya.
             </p>
@@ -151,7 +151,15 @@ export default function PrivacyPolicyPage() {
                   </li>
                   <li>
                     <strong className="text-ink">Vercel</strong> sebagai penyedia
-                    hosting dan penyimpanan berkas.
+                    hosting dan penyimpanan berkas privat.
+                  </li>
+                  <li>
+                    <strong className="text-ink">Adobe PDF Services</strong>{" "}
+                    untuk mengonversi PDF ke Word.
+                  </li>
+                  <li>
+                    <strong className="text-ink">Cloudflare Turnstile</strong>{" "}
+                    untuk pemeriksaan keamanan sebelum konversi PDF ke Word.
                   </li>
                 </ul>
               </section>
@@ -159,21 +167,24 @@ export default function PrivacyPolicyPage() {
               <section id="alat-gratis" className="scroll-mt-28 space-y-3">
                 <h2 className={sectionTitle}>4. Alat Gratis dan Pemrosesan Berkas</h2>
                 <p className={paragraph}>
-                  Sebagian besar alat gratis kami — termasuk Pasfoto Online dan
-                  alat PDF — berjalan sepenuhnya di browser, sehingga berkas dan
+                  Sebagian besar alat gratis kami — termasuk Pasfoto Online,
+                  kompres gambar, gabung PDF, pisah PDF, dan konversi PDF ke
+                  gambar — berjalan sepenuhnya di browser, sehingga berkas dan
                   fotomu tidak dikirim ke server. Pengecualiannya adalah{" "}
                   <strong className="text-ink">PDF ke Word</strong> yang
-                  memerlukan layanan <strong className="text-ink">Adobe PDF Services</strong>{" "}
-                  untuk melakukan konversi.
+                  diproses di server kami dan memerlukan layanan{" "}
+                  <strong className="text-ink">Adobe PDF Services</strong> untuk
+                  melakukan konversi.
                 </p>
                 <ul className={list}>
                   <li>
                     Berkas untuk konversi disimpan sementara di penyimpanan
-                    privat dan dihapus setelah dikirim ke penyedia konversi.
+                    privat Vercel Blob dan dihapus setelah dikirim ke penyedia
+                    konversi.
                   </li>
                   <li>
-                    Hasil konversi dihapus otomatis maksimal 24 jam setelah
-                    dibuat.
+                    Hasil konversi dihapus otomatis paling lama sekitar 24 jam
+                    setelah dibuat.
                   </li>
                   <li>
                     Kami tidak memakai isi dokumenmu untuk pelatihan model,
@@ -220,10 +231,11 @@ export default function PrivacyPolicyPage() {
                 <h2 className={sectionTitle}>7. Penggunaan Hasil Desain sebagai Portofolio</h2>
                 <p className={paragraph}>
                   Kami kadang menampilkan hasil desain sebagai contoh portofolio
-                  di media sosial atau situs ini. Jika itu dilakukan, informasi
-                  sensitif seperti nama lengkap, nomor telepon, email, alamat,
-                  dan nama perusahaan akan disensor atau diganti dengan data
-                  contoh, kecuali kamu memberikan izin langsung.
+                  di media sosial atau situs ini setelah mendapat izin dari
+                  pemiliknya. Informasi sensitif seperti nama lengkap, nomor
+                  telepon, email, alamat, dan nama perusahaan disamarkan atau
+                  diganti dengan data contoh. Jika kamu memberi izin langsung
+                  untuk menampilkan data tertentu, kami mengikuti izin tersebut.
                 </p>
               </section>
 

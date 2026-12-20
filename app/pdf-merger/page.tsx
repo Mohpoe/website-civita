@@ -32,7 +32,7 @@ export default function PdfMergerPage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Gabungkan beberapa file PDF menjadi satu dokumen. Urutkan sesuai
-              keinginan. Semua diproses di perangkat Anda.
+              keinginan. Semua diproses di perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />
@@ -45,7 +45,7 @@ export default function PdfMergerPage() {
               "Klik area unggah lalu pilih minimal 2 file PDF. Batas jumlah file dan ukuran mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Atur urutan file dengan tombol naik/turun. Urutan ini menentukan urutan halaman pada hasil gabungan.",
               "Pilih ukuran halaman hasil. Default-nya Seragam A4 Portrait agar semua halaman rapi; pilih Asli bila ingin mempertahankan ukuran tiap halaman.",
-              "Klik tombol Gabung PDF dan tunggu proses selesai. Semua berjalan di browser Anda.",
+              "Klik tombol Gabung PDF dan tunggu proses selesai. Semua berjalan di browsermu.",
               "Unduh file hasil gabungan, atau hapus file tertentu lalu ulangi jika urutannya belum sesuai.",
             ]}
             faqs={[
@@ -73,7 +73,7 @@ export default function PdfMergerPage() {
               {
                 question: "Nama file hasil gabungan seperti apa?",
                 answer:
-                  "File hasil diunduh dengan nama gabungan-pdf-civita.pdf, berisi seluruh halaman dari file yang Anda pilih.",
+                  "File hasil diunduh dengan nama gabungan-pdf-civita.pdf, berisi seluruh halaman dari berkas yang kamu pilih.",
               },
               {
                 question: "Apakah file PDF yang terkunci password bisa digabung?",

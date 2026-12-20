@@ -28,7 +28,7 @@ const STEPS = [
   {
     title: "Unduh & pakai",
     description:
-      "Unduh berkas kapan saja dan gunakan sesuai kebutuhanmu.",
+      "Unduh ulang selama akun aktif, lalu simpan salinanmu sendiri.",
   },
 ] as const;
 
@@ -139,6 +139,9 @@ export function ProductDetail({
               <div className="nb-sm rounded-md bg-paper p-2">
                 <Download className="mx-auto mb-1 size-4 text-ink" />
                 Unduh sepuasnya
+                <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-ink-soft">
+                  selama akun aktif
+                </span>
               </div>
               <div className="nb-sm rounded-md bg-paper p-2">
                 <ShieldCheck className="mx-auto mb-1 size-4 text-ink" />

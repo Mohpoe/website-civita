@@ -54,7 +54,7 @@ export default async function ProductOpenGraphImage({
         accent="sky"
         sticker={product ? formatRupiah(product.price) : "Harga terjangkau"}
         footerLeft="Unduh langsung setelah pembayaran"
-        footerRight="Template CV • Resume • Portfolio"
+        footerRight="Template CV • Resume • Surat Lamaran"
         badge="Template"
       />
     ),

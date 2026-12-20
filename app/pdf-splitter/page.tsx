@@ -32,7 +32,7 @@ export default function PdfSplitterPage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Pisahkan PDF menjadi file terpisah per halaman, rentang halaman,
-              atau halaman pilihan. Semua diproses di perangkat Anda.
+              atau halaman pilihan. Semua diproses di perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />
@@ -60,7 +60,7 @@ export default function PdfSplitterPage() {
               {
                 question: "Apa bedanya gabung jadi 1 PDF dan pisah per halaman?",
                 answer:
-                  "Gabung jadi 1 PDF menyatukan semua halaman pilihan Anda ke satu file. Pisah per halaman membuat satu file PDF untuk setiap halaman yang dipilih.",
+                  "Gabung jadi 1 PDF menyatukan semua halaman pilihanmu ke satu berkas. Pisah per halaman membuat satu file PDF untuk setiap halaman yang dipilih.",
               },
               {
                 question: "Apakah file saya diunggah ke server?",

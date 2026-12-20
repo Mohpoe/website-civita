@@ -61,10 +61,10 @@ export default function ToolsPage() {
               {
                 question: "Apakah semua alat di CIVITA gratis?",
                 answer:
-                  "Ya. Semua alat di katalog ini dapat dipakai gratis tanpa akun untuk alat yang berjalan di browser. Batas ukuran dan jumlah berkas dapat berbeda tergantung jenis alat dan tingkat akun.",
+                  "Ya. Semua alat di katalog ini bisa dipakai gratis tanpa akun selama berjalan di browser. Batas ukuran dan jumlah berkas dapat berbeda tergantung jenis alat dan tingkat akun.",
               },
               {
-                question: "Apakah berkas saya diunggah ke server?",
+                question: "Apakah berkasku diunggah ke server?",
                 answer:
                   "Sebagian besar alat—termasuk Pasfoto Online, kompres gambar, gabung PDF, pisah PDF, dan konversi PDF ke gambar—berjalan sepenuhnya di browser sehingga berkas tidak dikirim ke server. Pengecualiannya adalah PDF ke Word yang memakai Adobe PDF Services dan menyimpan berkas sementara sesuai kebijakan privasi.",
               },

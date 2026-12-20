@@ -416,7 +416,7 @@ export default function DashboardPdfSplitter() {
               <span className="text-xs text-muted-foreground">
                 {isDragging
                   ? "File PDF akan langsung dimuat"
-                  : "PDF • File diproses langsung di perangkat Anda"}
+                  : "PDF • Berkas diproses langsung di perangkatmu"}
               </span>
               <Input
                 ref={fileInputRef}
@@ -471,7 +471,7 @@ export default function DashboardPdfSplitter() {
           <CardHeader>
             <CardTitle className="text-sm font-normal">Cara Memisahkan</CardTitle>
             <CardDescription>
-              Pilih cara memisahkan file PDF Anda
+              Pilih cara memisahkan berkas PDF-mu
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

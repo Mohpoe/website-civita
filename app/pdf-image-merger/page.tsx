@@ -33,7 +33,7 @@ export default function PdfImageMergerPage() {
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Satukan PDF dan gambar JPG, PNG, atau WebP menjadi satu dokumen.
               Atur urutan file dan samakan ukuran halaman. Semua diproses di
-              perangkat Anda.
+              perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />

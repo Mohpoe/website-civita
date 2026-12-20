@@ -514,7 +514,7 @@ export function ServiceOrderRoom({
                         </MessageAvatar>
 
                         <MessageContent>
-                          <MessageHeader>{own ? "Anda" : senderLabel}</MessageHeader>
+                          <MessageHeader>{own ? "Kamu" : senderLabel}</MessageHeader>
 
                           {message.body ? (
                             <Bubble

@@ -29,7 +29,7 @@ export default function Error({
         {/* Badge dekoratif */}
         <div className="absolute -right-3 -top-4 rotate-6 border-2 border-ink bg-coral px-4 py-1 shadow-[3px_3px_0_0_var(--ink)]">
           <span className="font-heading text-xs font-bold uppercase tracking-widest text-on-accent">
-            Status: Gawat
+            Terjadi Kendala
           </span>
         </div>
 
@@ -39,15 +39,15 @@ export default function Error({
         </div>
 
         <h1 className="font-heading text-4xl font-bold uppercase leading-none tracking-tight text-ink md:text-5xl">
-          Yaaah, <br />
+          Ada{' '}
           <span className="text-coral-deep underline decoration-ink decoration-4 underline-offset-8">
-            Error
+            Kendala
           </span>{' '}
-          Nih!
+          Teknis
         </h1>
 
         <p className="mt-6 border-l-4 border-coral pl-4 text-base font-medium leading-relaxed text-ink-soft">
-          <em>Ubur-ubur ikan lele, error nih le!</em> Kamu bisa refresh atau hubungi admin di{' '}
+          Halaman ini belum bisa dimuat. Coba lagi beberapa saat, atau hubungi admin lewat{' '}
           <a
             href={APP_CONFIG.LINKS.EMAIL}
             className="font-bold text-coral-deep underline decoration-2 underline-offset-2"
@@ -62,8 +62,8 @@ export default function Error({
             className="font-bold text-coral-deep underline decoration-2 underline-offset-2"
           >
             WhatsApp
-          </a>
-          .
+          </a>{' '}
+          kalau masih berlanjut.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

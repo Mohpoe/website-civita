@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const siteTitle = `${settings.brandName} – Jasa Bikin CV ATS-Friendly & Portfolio Profesional`;
+  const siteTitle = `${settings.brandName} – Jasa Bikin CV ATS-Friendly & Template CV Siap Edit`;
   const siteDescription = settings.description;
   const twitterHandle = settings.twitterHandle || APP_CONFIG.SOCIAL.TWITTER;
 
@@ -55,19 +55,16 @@ export async function generateMetadata(): Promise<Metadata> {
       "surat lamaran kerja",
       "cover letter",
       "resume lamaran",
-      "portfolio profesional",
+      "template cv",
+      "template cv ats",
+      "template resume",
+      "template surat lamaran",
+      "pasfoto online",
+      "kompres pdf",
       settings.brandName.toLowerCase(),
-      "desain resi",
-      "jasa desain resi",
-      "jasa buat resi",
-      "jasa bikin resi",
-      "jasa desain brosur",
-      "jasa bikin brosur",
-      "jasa buat brosur",
-      "desain brosur",
       "bikin cv profesional",
       "jasa buat cv bahasa inggris",
-      "jasa bikin cover letter inggris"
+      "jasa bikin cover letter inggris",
     ],
     authors: [{ name: settings.brandName }],
     creator: settings.brandName,

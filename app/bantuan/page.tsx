@@ -49,7 +49,7 @@ const QUICK_FAQ = [
   {
     question: "Apakah hasil desain dipakai sebagai portofolio?",
     answer:
-      "Kami hanya menampilkan hasil desain setelah informasi sensitif disensor. Penjelasan lengkap ada di Kebijakan Privasi.",
+      "Kami hanya menampilkan hasil desain yang sudah mendapat izin dan menyamarkan informasi sensitif. Penjelasan lengkap ada di Kebijakan Privasi.",
   },
 ];
 

@@ -32,7 +32,7 @@ export default function ImageToPdfPage() {
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Gabungkan beberapa gambar JPG, JPEG, PNG menjadi satu file PDF.
-              Atur urutan sesuai kebutuhan. Semua diproses di perangkat Anda.
+              Atur urutan sesuai kebutuhan. Semua diproses di perangkatmu.
             </p>
           </header>
           <PdfToolLimitHint />
@@ -56,7 +56,7 @@ export default function ImageToPdfPage() {
               {
                 question: "Apakah gambar saya diunggah ke server?",
                 answer:
-                  "Tidak. Seluruh proses konversi berjalan di browser Anda, jadi gambar tidak dikirim ke server CIVITA.",
+                  "Tidak. Seluruh proses konversi berjalan di browsermu, jadi gambar tidak dikirim ke server CIVITA.",
               },
               {
                 question: "Bisakah ukuran kertas PDF diatur?",

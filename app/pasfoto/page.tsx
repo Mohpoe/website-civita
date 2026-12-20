@@ -63,7 +63,7 @@ export default function PasfotoPage() {
               {
                 question: "Apakah foto saya diunggah ke server CIVITA?",
                 answer:
-                  "Tidak. Seluruh proses membaca, memotong, mengatur ukuran, dan membuat lembar cetak berjalan di browser Anda memakai Canvas. Tidak ada file foto yang dikirim atau disimpan di server.",
+                  "Tidak. Seluruh proses membaca, memotong, mengatur ukuran, dan membuat lembar cetak berjalan di browsermu memakai Canvas. Tidak ada file foto yang dikirim atau disimpan di server.",
               },
               {
                 question: "Ukuran pasfoto apa saja yang tersedia?",
@@ -78,7 +78,7 @@ export default function PasfotoPage() {
               {
                 question: "Apakah bisa mencetak beberapa pasfoto sekaligus?",
                 answer:
-                  "Bisa. Pilih kertas 4R (10,2×15,2 cm) atau A4 (21×29,7 cm), lalu unduh lembar cetak. Salinan pasfoto disusun otomatis dalam grid dengan jumlah terbanyak sesuai ukuran yang dipilih, dan Anda bisa menampilkan garis potong tipis.",
+                  "Bisa. Pilih kertas 4R (10,2×15,2 cm) atau A4 (21×29,7 cm), lalu unduh lembar cetak. Salinan pasfoto disusun otomatis dalam grid dengan jumlah terbanyak sesuai ukuran yang dipilih, dan kamu bisa menampilkan garis potong tipis.",
               },
               {
                 question: "Kenapa hasil cetak terlihat lebih kecil atau lebih besar?",

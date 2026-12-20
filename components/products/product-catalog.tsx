@@ -3,6 +3,7 @@
 import { ProductCard, type ProductCardData } from "@/components/products/product-card";
 import { CatalogPagination } from "@/components/products/catalog-pagination";
 import { buttonVariants } from "@/components/ui/button";
+import { isWorksheetCategory, WORKSHEET_CATEGORY_SLUG } from "@/lib/product-categories";
 import { cn } from "@/lib/utils";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
@@ -136,25 +137,35 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
   const { q: query, kategori: categorySlug, urut: sort, halaman } = params;
 
   // Kategori diturunkan dari produk aktif supaya filter tidak menampilkan
-  // kategori kosong.
+  // kategori kosong. Worksheet punya tautan katalog sendiri.
   const categories = useMemo(
     () =>
       Array.from(
         new Map(
           products
-            .map((product) => product.category)
             .filter(
-              (category): category is { name: string; slug: string } =>
-                Boolean(category),
+              (product) =>
+                product.category &&
+                !isWorksheetCategory(product.category.slug),
             )
+            .map((product) => product.category!)
             .map((category) => [category.slug, category]),
         ).values(),
       ).sort((a, b) => a.name.localeCompare(b.name, "id")),
     [products],
   );
 
+  const isWorksheetView = categorySlug === WORKSHEET_CATEGORY_SLUG;
+  const worksheetProducts = products.filter((product) =>
+    isWorksheetCategory(product.category?.slug),
+  );
+  const careerProducts = products.filter(
+    (product) => !isWorksheetCategory(product.category?.slug),
+  );
+  const scopedProducts = isWorksheetView ? worksheetProducts : careerProducts;
+
   const normalizedQuery = query.toLowerCase();
-  const filtered = products.filter((product) => {
+  const filtered = scopedProducts.filter((product) => {
     const matchesQuery = normalizedQuery
       ? [
           product.title,
@@ -196,6 +207,10 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
   const hasFilter = Boolean(query || categorySlug || sort !== "terbaru");
   const showingFrom = sorted.length === 0 ? 0 : startIndex + 1;
   const showingTo = Math.min(startIndex + PAGE_SIZE, sorted.length);
+  const resetHref = isWorksheetView
+    ? `/produk?kategori=${WORKSHEET_CATEGORY_SLUG}`
+    : "/produk";
+  const listingScope = isWorksheetView ? "worksheet" : "produk";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
@@ -233,8 +248,8 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
         </button>
         {hasFilter ? (
           <Link
-            href="/produk"
-            onClick={(event) => handleLinkClick("/produk", event)}
+            href={resetHref}
+            onClick={(event) => handleLinkClick(resetHref, event)}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold text-ink-soft hover:text-ink"
           >
             <X className="size-3.5" /> Reset
@@ -242,40 +257,93 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
         ) : null}
       </form>
 
+      {categorySlug ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
+          <p>
+            Kategori:{" "}
+            <span className="font-semibold text-ink">
+              {isWorksheetView
+                ? "Worksheet Anak"
+                : categories.find((item) => item.slug === categorySlug)?.name ??
+                  categorySlug}
+            </span>
+          </p>
+          <Link
+            href={isWorksheetView ? "/produk" : `/produk?kategori=${WORKSHEET_CATEGORY_SLUG}`}
+            onClick={(event) =>
+              handleLinkClick(
+                isWorksheetView
+                  ? "/produk"
+                  : `/produk?kategori=${WORKSHEET_CATEGORY_SLUG}`,
+                event,
+              )
+            }
+            className="font-semibold text-ink underline decoration-2 underline-offset-4 hover:text-coral-deep"
+          >
+            {isWorksheetView
+              ? "Kembali ke template karier"
+              : "Lihat Worksheet Anak"}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-4 text-xs text-ink-soft">
+          <Link
+            href={`/produk?kategori=${WORKSHEET_CATEGORY_SLUG}`}
+            onClick={(event) =>
+              handleLinkClick(
+                `/produk?kategori=${WORKSHEET_CATEGORY_SLUG}`,
+                event,
+              )
+            }
+            className="font-semibold text-ink underline decoration-2 underline-offset-4 hover:text-coral-deep"
+          >
+            Cari worksheet anak? Lihat katalognya di sini.
+          </Link>
+        </div>
+      )}
+
       <div className="mt-5 flex flex-col gap-4 border-b-2 border-ink/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={hrefFor({ kategori: "", halaman: 1 })}
-            onClick={(event) =>
-              handleLinkClick(hrefFor({ kategori: "", halaman: 1 }), event)
-            }
-            className={cn(
-              "nb-sm rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-              categorySlug
-                ? "bg-paper text-ink hover:bg-paper-2"
-                : "bg-coral text-on-accent",
-            )}
-          >
-            Semua
-          </Link>
-          {categories.map((category) => {
-            const href = hrefFor({ kategori: category.slug, halaman: 1 });
-            return (
+          {!isWorksheetView ? (
+            <>
               <Link
-                key={category.slug}
-                href={href}
-                onClick={(event) => handleLinkClick(href, event)}
+                href={hrefFor({ kategori: "", halaman: 1 })}
+                onClick={(event) =>
+                  handleLinkClick(hrefFor({ kategori: "", halaman: 1 }), event)
+                }
                 className={cn(
                   "nb-sm rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                  categorySlug === category.slug
-                    ? "bg-coral text-on-accent"
-                    : "bg-paper text-ink hover:bg-paper-2",
+                  categorySlug
+                    ? "bg-paper text-ink hover:bg-paper-2"
+                    : "bg-coral text-on-accent",
                 )}
               >
-                {category.name}
+                Semua karier
               </Link>
-            );
-          })}
+              {categories.map((category) => {
+                const href = hrefFor({ kategori: category.slug, halaman: 1 });
+                return (
+                  <Link
+                    key={category.slug}
+                    href={href}
+                    onClick={(event) => handleLinkClick(href, event)}
+                    className={cn(
+                      "nb-sm rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                      categorySlug === category.slug
+                        ? "bg-coral text-on-accent"
+                        : "bg-paper text-ink hover:bg-paper-2",
+                    )}
+                  >
+                    {category.name}
+                  </Link>
+                );
+              })}
+            </>
+          ) : (
+            <span className="nb-sm rounded-full bg-coral px-3 py-1 text-xs font-semibold text-on-accent">
+              Worksheet Anak
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs lg:shrink-0 lg:flex-nowrap">
@@ -312,46 +380,43 @@ export function ProductCatalog({ products }: { products: CatalogProduct[] }) {
                 {showingFrom}–{showingTo}
               </span>{" "}
               dari <span className="font-bold text-ink">{sorted.length}</span>{" "}
-              produk
+              {listingScope}
             </>
           ) : (
-            "Tidak ada produk untuk filter ini."
+            `Tidak ada ${listingScope} untuk filter ini.`
           )}
         </p>
-        {categorySlug ? (
-          <p>
-            Kategori:{" "}
-            <span className="font-semibold text-ink">
-              {categories.find((item) => item.slug === categorySlug)?.name ??
-                categorySlug}
-            </span>
-          </p>
-        ) : null}
       </div>
 
       {pageItems.length === 0 ? (
         <div className="nb mt-8 flex flex-col items-start gap-3 rounded-lg bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-bold text-ink">
-              {products.length === 0
-                ? "Katalog produk sedang disiapkan."
-                : "Belum ada produk yang cocok."}
+              {scopedProducts.length === 0
+                ? isWorksheetView
+                  ? "Katalog worksheet sedang disiapkan."
+                  : "Katalog produk sedang disiapkan."
+                : isWorksheetView
+                  ? "Belum ada worksheet yang cocok."
+                  : "Belum ada produk yang cocok."}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-              {products.length === 0
-                ? "Sementara itu, chat admin untuk rekomendasi template yang cocok dengan posisi yang kamu lamar."
-                : "Coba kata kunci lain atau lihat semua produk yang tersedia."}
+              {scopedProducts.length === 0
+                ? "Sementara itu, chat admin untuk rekomendasi yang cocok dengan kebutuhanmu."
+                : isWorksheetView
+                  ? "Coba kata kunci lain atau lihat semua worksheet yang tersedia."
+                  : "Coba kata kunci lain atau lihat semua template karier yang tersedia."}
             </p>
           </div>
           <Link
-            href="/produk"
-            onClick={(event) => handleLinkClick("/produk", event)}
+            href={resetHref}
+            onClick={(event) => handleLinkClick(resetHref, event)}
             className={cn(
               buttonVariants({ variant: "outline" }),
               "nb-sm nb-press h-10 shrink-0 border-2 border-ink bg-paper px-4 text-xs font-semibold text-ink hover:bg-paper-2",
             )}
           >
-            Lihat semua produk
+            {isWorksheetView ? "Lihat semua worksheet" : "Lihat semua produk"}
           </Link>
         </div>
       ) : (

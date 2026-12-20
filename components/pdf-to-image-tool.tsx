@@ -674,7 +674,7 @@ export default function DashboardPdfToImage() {
                     if (pages.length > 0) return `${pages.length} halaman`;
                     return "halaman yang dipilih";
                   })()}{" "}
-                  PDF akan diubah menjadi {format.toUpperCase()}. File diproses di perangkat Anda.
+                  PDF akan diubah menjadi {format.toUpperCase()}. Berkas diproses di perangkatmu.
                 </p>
               </div>
 

@@ -4,6 +4,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/products";
+import { isWorksheetCategory } from "@/lib/product-categories";
 import { createPageMetadata, truncateSeoTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -29,6 +30,10 @@ export async function generateMetadata({
   }
 
   const path = `/produk/${product.slug || product.id}`;
+  const isWorksheet = isWorksheetCategory(product.category?.slug);
+  const fallbackDescription = isWorksheet
+    ? "Lembar kerja anak siap cetak."
+    : "Template digital siap pakai untuk kebutuhan lamaran kerja.";
 
   // Gambar OG dibuat oleh `opengraph-image.tsx` di folder ini supaya semua
   // pratinjau tautan produk memakai template neo-brutalis yang sama. Jangan
@@ -36,17 +41,15 @@ export async function generateMetadata({
   return createPageMetadata({
     title: truncateSeoTitle(product.title, 60),
     description: `${
-      product.short_desc ||
-      product.long_desc ||
-      "Template digital siap pakai untuk kebutuhan lamaran kerja."
-    } Unduh & edit kapan saja.`,
+      product.short_desc || product.long_desc || fallbackDescription
+    } Unduh dan pakai sesuai kebutuhanmu.`,
     path,
     ogImage: `${path}/opengraph-image`,
     keywords: [
       truncateSeoTitle(product.title, 60),
       product.category?.name?.trim() || "template cv",
-      "template cv",
-      "template surat lamaran",
+      isWorksheet ? "lembar kerja anak" : "template cv",
+      isWorksheet ? "worksheet anak" : "template surat lamaran",
     ],
   });
 }

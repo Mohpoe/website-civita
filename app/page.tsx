@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/products/product-card";
 import { ToolsDirectory } from "@/components/tools-directory";
 import { buttonVariants } from "@/components/ui/button";
 import { getActiveProducts } from "@/lib/products";
+import { isWorksheetCategory } from "@/lib/product-categories";
 import { getActiveServices } from "@/lib/service-catalog";
 import { SERVICE_HIGHLIGHTS } from "@/lib/services";
 import { ACCENT_BG, resolveServiceVisual, type ServiceAccent } from "@/lib/service-visuals";
@@ -56,7 +57,7 @@ export const metadata = createPageMetadata({
 const TRUST_ITEMS = [
   { icon: ShieldCheck, label: "ATS-friendly", detail: "Mudah dibaca sistem" },
   { icon: Languages, label: "ID & English", detail: "Dua bahasa" },
-  { icon: RefreshCcw, label: "Bisa revisi", detail: "Sampai sesuai" },
+  { icon: RefreshCcw, label: "Bisa revisi", detail: "Minor 48 jam" },
   { icon: FileCheck2, label: "Rapi & siap kirim", detail: "Format PDF" },
 ] as const;
 
@@ -79,7 +80,7 @@ const PROCESS_STEPS = [
   {
     icon: Download,
     title: "Terima berkas",
-    description: "Unduh hasil final dari dashboard. Revisi tetap bisa diminta sampai sesuai.",
+    description: "Unduh hasil final dari dashboard. Revisi minor masih bisa diminta maksimal 48 jam setelah draf pertama.",
   },
 ] as const;
 
@@ -102,7 +103,7 @@ const FAQ_ITEMS = [
   {
     question: "Apakah bisa revisi?",
     answer:
-      "Bisa. Revisi mencakup perbaikan penulisan, penyesuaian urutan, dan perubahan kecil pada tampilan. Jumlah revisi mengikuti paket yang dipilih.",
+      "Bisa. Revisi minor seperti perbaikan penulisan, penyesuaian urutan, dan perubahan kecil pada tampilan tersedia maksimal 48 jam setelah draf pertama dikirim. Revisi tidak mencakup perombakan total desain atau penambahan data dalam jumlah besar.",
   },
   {
     question: "Bagaimana cara memesannya?",
@@ -136,7 +137,9 @@ export default async function HomePage() {
   ]);
 
   const links = getSiteLinks(settings);
-  const featuredProducts = products.slice(0, 6);
+  const featuredProducts = products
+    .filter((product) => !isWorksheetCategory(product.category?.slug))
+    .slice(0, 6);
 
   // Katalog dari database diprioritaskan. Kalau tabel belum ada (mis. sebelum
   // migrasi di production), kartu tetap tampil memakai daftar statis tanpa harga.
@@ -295,7 +298,7 @@ export default async function HomePage() {
               <SectionHeading
                 eyebrow="Layanan"
                 title="Jasa pembuatan berkas lamaran yang mudah di-screening HR."
-                description="Tersedia jasa pembuatan CV, Resume, Surat Lamaran, dan lainnya. Dijamin ATS-friendly dan mudah di-screening HR."
+                description="Jasa pembuatan CV, resume, surat lamaran, dan dokumen lamaran lain. Dijamin ATS-friendly dan mudah di-screening HR."
                 className="max-w-2xl"
               />
               <Link
@@ -362,7 +365,7 @@ export default async function HomePage() {
 
             <div className="nb mt-6 flex flex-col items-start justify-between gap-3 rounded-lg bg-butter px-4 py-4 text-on-accent sm:flex-row sm:items-center">
               <p className="text-sm font-medium text-on-accent">
-                Butuh kombinasi berbeda, misalnya CV + surat lamaran + portofolio?
+                Butuh kombinasi berbeda, misalnya CV + surat lamaran?
               </p>
               <a
                 href={links.consult}
@@ -467,7 +470,7 @@ export default async function HomePage() {
               <SectionHeading
                 eyebrow="Alat pendukung"
                 title="Cari alat gratis untuk lamaran, PDF, dan pasfoto."
-                description="Ketik tindakan atau format berkas—seperti kompres PDF, gabung, atau pasfoto—atau pilih kategori. Semua diproses di peramban, tanpa instalasi."
+                description="Ketik tindakan atau format berkas—seperti kompres PDF, gabung, atau pasfoto—atau pilih kategori. Sebagian besar diproses di peramban, tanpa instalasi."
                 className="max-w-2xl"
               />
               <span className="nb-sm inline-flex w-max items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink">

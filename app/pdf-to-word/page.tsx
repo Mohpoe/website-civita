@@ -12,7 +12,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
   title: "PDF ke Word — Konversi PDF ke DOCX",
   description:
-    "Ubah PDF menjadi dokumen Word yang bisa diedit. Cocok untuk CV, surat lamaran, dan dokumen kerja.",
+    "Ubah PDF menjadi dokumen Word yang bisa diedit. Cocok untuk CV, surat lamaran, dan dokumen kerja. Diproses di server dengan penyimpanan sementara.",
   path: ROUTES.PDF_TOOLS.PDF_TO_WORD,
   ogTitle: "PDF ke Word | CIVITA",
   ogDescription: "Konversi PDF ke Word yang rapi dan bisa diedit.",
@@ -28,14 +28,15 @@ export default function PdfToWordPage() {
           <header className="space-y-4">
             <span className="nb-sm inline-flex items-center gap-2 rounded-full bg-coral px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-on-accent">
               <FileType2Icon className="size-4" />
-              PDF to Word
+              PDF ke Word
             </span>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
               Konversi PDF ke Word
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               Ubah PDF menjadi dokumen Word yang bisa diedit. Tata letak, tabel,
-              dan gambar dipertahankan sebisa mungkin.
+              dan gambar dipertahankan sebisa mungkin. Konversi berjalan di server
+              kami memakai Adobe PDF Services dengan penyimpanan sementara.
             </p>
           </header>
           <PdfToolLimitHint kind="pdf-to-word" />
@@ -43,7 +44,7 @@ export default function PdfToWordPage() {
             <PdfToWordTool />
           </div>
           <PdfToolGuide
-            toolName="PDF to Word"
+            toolName="PDF ke Word"
             steps={[
               "Klik area unggah lalu pilih satu file PDF. Batas ukuran dan halaman mengikuti tingkat akunmu (terlihat di atas kotak unggah).",
               "Selesaikan cek keamanan Cloudflare Turnstile yang muncul di bawah nama file.",
@@ -69,7 +70,7 @@ export default function PdfToWordPage() {
               {
                 question: "Apakah file PDF saya disimpan di server?",
                 answer:
-                  "File sumber dihapus setelah proses konversi selesai. File Word hasil konversi dibersihkan otomatis setelah sekitar 2 jam, jadi unduh segera.",
+                  "Berkas sumber dihapus setelah proses konversi selesai. Berkas Word hasil konversi dibersihkan otomatis paling lama sekitar 24 jam, jadi unduh segera.",
               },
               {
                 question: "Apakah tata letak dokumen tetap sama setelah dikonversi?",

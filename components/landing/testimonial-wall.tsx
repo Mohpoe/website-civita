@@ -223,7 +223,7 @@ export function TestimonialWall({ testimonials }: TestimonialWallProps) {
             Kata mereka yang sudah lolos screening.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-            Cuplikan chat asli dari klien yang memakai jasa CV ATS Friendly, resume,
+            Cuplikan chat asli dari klien yang memakai jasa CV ATS-friendly, resume,
             surat lamaran, dan cover letter{" "}
             <span className="font-semibold text-ink">{settings.brandName}</span>.
           </p>
@@ -275,8 +275,9 @@ export function TestimonialWall({ testimonials }: TestimonialWallProps) {
             </ul>
 
             <p className="mx-auto mt-8 max-w-xl text-center text-xs leading-relaxed text-ink-soft">
-              Tangkapan layar dikirim klien lewat WhatsApp dan ditampilkan dengan izin.
-              Identitas sensitif disamarkan.
+              Tangkapan layar dikirim klien lewat WhatsApp dan ditampilkan setelah
+              mendapat izin. Identitas sensitif disamarkan, kecuali klien
+              memberikan izin langsung untuk menampilkannya.
             </p>
           </>
         )}

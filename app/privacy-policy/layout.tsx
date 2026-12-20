@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
   title: "Kebijakan Privasi",
   description:
-    "Pelajari bagaimana CIVITA mengumpulkan, menggunakan, dan melindungi data Anda, termasuk pemrosesan file pada alat PDF dan penggunaan hasil desain sebagai portofolio.",
+    "Pelajari bagaimana CIVITA mengumpulkan, menggunakan, dan melindungi data kamu, termasuk pemrosesan berkas pada alat gratis dan penggunaan hasil desain sebagai portofolio.",
   path: ROUTES.POLICY,
 });
 

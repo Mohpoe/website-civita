@@ -762,7 +762,7 @@ export default function ImageCompressorTool() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Maksimal {limits.maxFiles} gambar, {limits.maxImageMb} MB per file. Semua diproses di perangkat Anda.
+          Maksimal {limits.maxFiles} gambar, {limits.maxImageMb} MB per file. Semua diproses di perangkatmu.
         </p>
         <Button
           type="button"
