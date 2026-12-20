@@ -92,7 +92,7 @@ export function NavOrderGroup({ items }: { items: OrderNavItem[] }) {
                   <SidebarMenuButton
                     isActive={item.url === activeUrl}
                     tooltip={item.title}
-                    render={<Link href={item.url} />}
+                    render={<Link href={item.url} prefetch={false} />}
                     onClick={() => {
                       if (isMobile) setOpenMobile(false);
                     }}

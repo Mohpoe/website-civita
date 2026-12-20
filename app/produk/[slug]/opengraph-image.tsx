@@ -6,13 +6,19 @@ import {
   getOgFonts,
   truncate,
 } from "@/lib/og";
-import { getProductBySlug } from "@/lib/products";
+import { getActiveProducts, getProductBySlug } from "@/lib/products";
 import { formatRupiah } from "@/lib/utils";
 import { ImageResponse } from "next/og";
 
 export const alt = "Produk digital CIVITA";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const products = await getActiveProducts();
+  return products.map((product) => ({ slug: product.slug || product.id }));
+}
 
 /** Gambar pratinjau saat tautan produk digital dibagikan. */
 export default async function ProductOpenGraphImage({

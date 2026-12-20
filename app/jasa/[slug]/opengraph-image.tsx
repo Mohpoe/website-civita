@@ -6,13 +6,19 @@ import {
   getOgFonts,
   truncate,
 } from "@/lib/og";
-import { getServiceBySlug } from "@/lib/service-catalog";
+import { getActiveServices, getServiceBySlug } from "@/lib/service-catalog";
 import { formatRupiah } from "@/lib/utils";
 import { ImageResponse } from "next/og";
 
 export const alt = "Layanan jasa bikin berkas lamaran CIVITA";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const services = await getActiveServices();
+  return services.map((service) => ({ slug: service.slug }));
+}
 
 /** Gambar pratinjau saat tautan layanan dibagikan. */
 export default async function ServiceOpenGraphImage({
