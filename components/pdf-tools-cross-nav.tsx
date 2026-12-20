@@ -9,9 +9,9 @@ export function PdfToolsCrossNav({ currentHref }: { currentHref: string }) {
   if (others.length === 0) return null;
 
   return (
-    <section aria-label="Alat PDF lainnya" className="space-y-4">
+    <section aria-label="Alat lainnya" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight">Alat PDF Lainnya</h2>
+        <h2 className="text-xl font-bold tracking-tight">Alat Lainnya</h2>
         <Link
           href="/#tools"
           className="text-xs font-semibold text-ink underline decoration-2 underline-offset-4 hover:text-coral-deep"

@@ -114,9 +114,9 @@ export function PublicFooter({
             ))}
           </nav>
 
-          <nav aria-label="Alat PDF" className="flex flex-col gap-2.5">
+          <nav aria-label="Alat gratis" className="flex flex-col gap-2.5">
             <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-              Alat PDF Gratis
+              Alat Gratis
             </h2>
             {PDF_TOOLS.map((tool) => (
               <Link

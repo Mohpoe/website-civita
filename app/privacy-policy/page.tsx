@@ -10,7 +10,7 @@ const TOC = [
   { id: "informasi-dikumpulkan", label: "1. Informasi yang Dikumpulkan" },
   { id: "penggunaan-informasi", label: "2. Penggunaan Informasi" },
   { id: "pembayaran", label: "3. Pembayaran & Pihak Ketiga" },
-  { id: "alat-pdf", label: "4. Alat PDF" },
+  { id: "alat-gratis", label: "4. Alat Gratis" },
   { id: "penyimpanan", label: "5. Penyimpanan Data" },
   { id: "perlindungan-data", label: "6. Perlindungan & Berbagi" },
   { id: "portofolio", label: "7. Penggunaan Portofolio" },
@@ -156,12 +156,13 @@ export default function PrivacyPolicyPage() {
                 </ul>
               </section>
 
-              <section id="alat-pdf" className="scroll-mt-28 space-y-3">
-                <h2 className={sectionTitle}>4. Alat PDF dan Pemrosesan Berkas</h2>
+              <section id="alat-gratis" className="scroll-mt-28 space-y-3">
+                <h2 className={sectionTitle}>4. Alat Gratis dan Pemrosesan Berkas</h2>
                 <p className={paragraph}>
-                  Sebagian besar alat PDF kami berjalan sepenuhnya di browser,
-                  sehingga berkasmu tidak dikirim ke server. Pengecualiannya
-                  adalah <strong className="text-ink">PDF ke Word</strong> yang
+                  Sebagian besar alat gratis kami — termasuk Pasfoto Online dan
+                  alat PDF — berjalan sepenuhnya di browser, sehingga berkas dan
+                  fotomu tidak dikirim ke server. Pengecualiannya adalah{" "}
+                  <strong className="text-ink">PDF ke Word</strong> yang
                   memerlukan layanan <strong className="text-ink">Adobe PDF Services</strong>{" "}
                   untuk melakukan konversi.
                 </p>

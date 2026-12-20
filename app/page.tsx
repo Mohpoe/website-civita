@@ -466,8 +466,8 @@ export default async function HomePage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <SectionHeading
                 eyebrow="Alat pendukung"
-                title="Alat PDF gratis untuk melengkapi lamaran."
-                description="Gabung PDF &amp; gambar, pisah, kompres, dan perkecil gambar langsung di peramban. Tanpa instalasi, file diproses di perangkatmu."
+                title="Alat gratis untuk lamaran dan pasfoto."
+                description="Buat pasfoto 2×3, 3×4, 4×6 cm, gabung PDF &amp; gambar, pisah, kompres, dan perkecil gambar langsung di peramban. Tanpa instalasi, file diproses di perangkatmu."
                 className="max-w-2xl"
               />
               <span className="nb-sm inline-flex w-max items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink">

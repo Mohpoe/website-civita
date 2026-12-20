@@ -1,5 +1,15 @@
 import type { LucideIcon } from "lucide-react";
-import { Combine, FileDown, FileImage, FileText, FileType2, ImageDown, Images, Scissors } from "lucide-react";
+import {
+  Camera,
+  Combine,
+  FileDown,
+  FileImage,
+  FileText,
+  FileType2,
+  ImageDown,
+  Images,
+  Scissors,
+} from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 
 export type PdfTool = {
@@ -13,6 +23,15 @@ export type PdfTool = {
 };
 
 export const PDF_TOOLS: PdfTool[] = [
+  {
+    id: "pasfoto",
+    name: "Pasfoto Online",
+    shortName: "Buat Pasfoto",
+    description: "Potong dan ubah ukuran foto menjadi pasfoto 2×3, 3×4, 4×6 cm dan ukuran standar lain, lengkap dengan lembar cetak 4R/A4.",
+    href: ROUTES.PDF_TOOLS.PASFOTO,
+    icon: Camera,
+    accent: "red",
+  },
   {
     id: "image-to-pdf",
     name: "Image to PDF",

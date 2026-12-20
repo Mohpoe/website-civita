@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const toolPages = [
+    ROUTES.PDF_TOOLS.PASFOTO,
     ROUTES.PDF_TOOLS.PDF_TO_WORD,
     ROUTES.PDF_TOOLS.PDF_COMPRESSOR,
     ROUTES.PDF_TOOLS.PDF_MERGER,

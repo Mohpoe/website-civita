@@ -86,9 +86,10 @@ export default function TermsOfServicePage() {
                     siap pakai yang bisa kamu unduh dan edit sendiri.
                   </li>
                   <li>
-                    <strong className="text-ink">Alat PDF gratis:</strong> alat
-                    bantu untuk menggabung, memisah, mengompres, atau mengonversi
-                    berkas. Alat ini disediakan sebagaimana adanya.
+                    <strong className="text-ink">Alat gratis:</strong> alat
+                    bantu untuk membuat pasfoto, menggabung, memisah, mengompres,
+                    atau mengonversi berkas. Alat ini disediakan sebagaimana
+                    adanya.
                   </li>
                 </ul>
               </section>
@@ -264,8 +265,8 @@ export default function TermsOfServicePage() {
                   kamu lamar.
                 </p>
                 <p className={paragraph}>
-                  Alat PDF disediakan gratis dan dipakai atas risikomu sendiri.
-                  Selalu simpan salinan berkas asli sebelum memproses.
+                  Alat gratis disediakan apa adanya dan dipakai atas risikomu
+                  sendiri. Selalu simpan salinan berkas asli sebelum memproses.
                 </p>
               </section>
 

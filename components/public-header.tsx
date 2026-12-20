@@ -112,7 +112,7 @@ function PublicMobileMenu() {
 
           <div className="mt-6">
             <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-              Alat PDF gratis
+              Alat gratis
             </p>
             <div className="grid grid-cols-2 gap-2">
               {PDF_TOOLS.map((tool) => {

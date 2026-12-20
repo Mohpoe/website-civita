@@ -69,6 +69,7 @@ export const ROUTES = {
     SERVICE_CATALOG: "/dashboard/admin/services/catalog",
   },
   PDF_TOOLS: {
+    PASFOTO: "/pasfoto",
     PDF_MERGER: "/pdf-merger",
     PDF_SPLITTER: "/pdf-splitter",
     PDF_COMPRESSOR: "/pdf-compressor",
@@ -85,6 +86,6 @@ export const PUBLIC_NAV_LINKS = [
   { label: "Beranda", href: ROUTES.ROOT },
   { label: "Jasa", href: ROUTES.SERVICES },
   { label: "Produk", href: ROUTES.PRODUCTS },
-  { label: "Alat PDF", href: "/#tools" },
+  { label: "Alat Gratis", href: "/#tools" },
   { label: "Testimoni", href: "/#testimoni" },
 ] as const;
