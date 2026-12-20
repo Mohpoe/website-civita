@@ -14,10 +14,6 @@ const FALLBACK_SERVICE_LINKS = [
   { label: "Template Digital", href: "/produk" },
 ];
 
-const FOOTER_TOOLS = TOOL_CATEGORIES.flatMap((category) =>
-  PDF_TOOLS.filter((tool) => tool.category === category.id),
-);
-
 export function PublicFooter({
   services = [],
 }: {
@@ -120,31 +116,40 @@ export function PublicFooter({
 
           <nav
             aria-label="Alat gratis"
-            className="flex flex-col gap-2.5 sm:col-span-2 lg:col-span-1"
+            className="flex flex-col gap-3 sm:col-span-2 lg:col-span-1"
           >
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
-                Alat Gratis
-              </h2>
-              <Link
-                href={ROUTES.TOOLS}
-                className="text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 transition-colors hover:text-coral-deep"
-              >
-                Semua alat
-              </Link>
-            </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
-              {FOOTER_TOOLS.map((tool) => (
-                <li key={tool.id} className="min-w-0">
-                  <Link
-                    href={tool.href}
-                    className="block text-sm leading-5 text-ink transition-colors hover:text-coral-deep"
-                  >
-                    {tool.shortName}
-                  </Link>
-                </li>
+            <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
+              Alat Gratis
+            </h2>
+            <div className="flex flex-col gap-4">
+              {TOOL_CATEGORIES.map((category) => (
+                <div key={category.id}>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft/80">
+                    {category.label}
+                  </p>
+                  <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5">
+                    {PDF_TOOLS.filter(
+                      (tool) => tool.category === category.id,
+                    ).map((tool) => (
+                      <li key={tool.id} className="min-w-0">
+                        <Link
+                          href={tool.href}
+                          className="block text-sm leading-5 text-ink transition-colors hover:text-coral-deep"
+                        >
+                          {tool.shortName}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
+            <Link
+              href={ROUTES.TOOLS}
+              className="mt-1 w-max text-[11px] font-semibold text-ink underline decoration-2 underline-offset-2 transition-colors hover:text-coral-deep"
+            >
+              Semua alat
+            </Link>
           </nav>
         </div>
 
