@@ -4,7 +4,7 @@ import DashboardPdfToImage from "@/components/pdf-to-image-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
-import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
+import { PdfToolLimitsProvider } from "@/components/pdf-tool-limits-provider";
 import { createPageMetadata } from "@/lib/seo";
 import { FileImageIcon } from "lucide-react";
 
@@ -15,11 +15,11 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_TO_IMAGE,
 });
 
-export default async function PdfToImagePage() {
-  const limits = await getPdfToolLimits();
+export default function PdfToImagePage() {
 
   return (
     <PublicPageShell>
+      <PdfToolLimitsProvider>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
@@ -35,9 +35,9 @@ export default async function PdfToImagePage() {
               tinggi. Semua diproses di perangkat Anda.
             </p>
           </header>
-          <PdfToolLimitHint limits={limits} />
+          <PdfToolLimitHint />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfToImage limits={limits} />
+            <DashboardPdfToImage />
           </div>
           <PdfToolGuide
             toolName="PDF to Image"
@@ -78,6 +78,7 @@ export default async function PdfToImagePage() {
           <PdfToolsCrossNav currentHref={ROUTES.PDF_TOOLS.PDF_TO_IMAGE} />
         </div>
       </main>
+      </PdfToolLimitsProvider>
     </PublicPageShell>
   );
 }

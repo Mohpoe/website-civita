@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { compressPdf, type CompressionMethod } from "@/lib/pdf-compressor";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
 
@@ -78,7 +78,8 @@ function formatBytes(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
-export default function DashboardPdfCompressor({ limits }: { limits: PdfToolLimits }) {
+export default function DashboardPdfCompressor() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);

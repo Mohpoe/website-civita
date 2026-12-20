@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import JSZip from "jszip";
 import {
   DownloadIcon,
@@ -472,7 +472,8 @@ function ImageRow({ item, onUpdate, onRemove, onDownload }: ImageRowProps) {
   );
 }
 
-export default function ImageCompressorTool({ limits }: { limits: PdfToolLimits }) {
+export default function ImageCompressorTool() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.maxImageMb * 1024 * 1024;
   const [items, setItems] = useState<ImageItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);

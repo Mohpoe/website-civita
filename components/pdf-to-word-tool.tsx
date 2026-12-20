@@ -21,7 +21,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUTES } from "@/lib/constants";
 import { PDF_TO_WORD_CONFIG } from "@/lib/pdf-to-word/config";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import type { PdfToWordQuotaInfo } from "@/lib/pdf-to-word/types";
 
 type TurnstileApi = {
@@ -34,8 +34,14 @@ type Phase = "idle" | "reading" | "uploading" | "converting" | "done" | "error";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const TURNSTILE_SCRIPT_ID = "cf-turnstile-script";
-const POLL_INTERVAL_MS = PDF_TO_WORD_CONFIG.pollIntervalMs;
-const MAX_POLLS = 90;
+const POLL_SCHEDULE_MS = [
+  1500,
+  Math.max(2000, PDF_TO_WORD_CONFIG.pollIntervalMs),
+  3000,
+  4000,
+  5000,
+] as const;
+const MAX_POLL_DURATION_MS = PDF_TO_WORD_CONFIG.jobTimeoutMs + 10_000;
 
 function getTurnstile(): TurnstileApi | undefined {
   return (window as unknown as { turnstile?: TurnstileApi }).turnstile;
@@ -80,7 +86,8 @@ function formatBytes(bytes: number): string {
   return `${Number.parseFloat((bytes / 1024 ** index).toFixed(1))} ${units[index]}`;
 }
 
-export default function PdfToWordTool({ limits }: { limits: PdfToolLimits }) {
+export default function PdfToWordTool() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.pdfToWordMaxMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
@@ -103,12 +110,17 @@ export default function PdfToWordTool({ limits }: { limits: PdfToolLimits }) {
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
+  const pollCleanupRef = useRef<(() => void) | null>(null);
+  const pollGenerationRef = useRef(0);
 
   const clearPollTimer = useCallback(() => {
+    pollGenerationRef.current += 1;
     if (pollTimerRef.current !== null) {
       window.clearTimeout(pollTimerRef.current);
       pollTimerRef.current = null;
     }
+    pollCleanupRef.current?.();
+    pollCleanupRef.current = null;
   }, []);
 
   const refreshQuota = useCallback(async () => {
@@ -364,23 +376,58 @@ export default function PdfToWordTool({ limits }: { limits: PdfToolLimits }) {
   };
 
   const pollJob = (jobId: string) => {
-    let attempts = 0;
+    clearPollTimer();
+    const generation = pollGenerationRef.current;
+    const startedAt = Date.now();
+    let scheduleIndex = 0;
+
+    const isActive = () => pollGenerationRef.current === generation;
+
+    const failPolling = (message: string) => {
+      if (!isActive()) return;
+      clearPollTimer();
+      setError(message);
+      setPhase("error");
+      void refreshQuota();
+    };
+
+    const scheduleNext = () => {
+      if (!isActive()) return;
+      if (Date.now() - startedAt >= MAX_POLL_DURATION_MS) {
+        failPolling(
+          "Konversi memakan waktu lebih lama dari biasanya. Silakan cek kembali beberapa saat lagi.",
+        );
+        return;
+      }
+      // Jangan polling saat tab tersembunyi; lanjutkan saat tab aktif lagi.
+      if (document.visibilityState === "hidden") return;
+
+      const delay =
+        POLL_SCHEDULE_MS[Math.min(scheduleIndex, POLL_SCHEDULE_MS.length - 1)];
+      scheduleIndex += 1;
+      pollTimerRef.current = window.setTimeout(tick, delay);
+    };
 
     const tick = async () => {
-      attempts += 1;
+      pollTimerRef.current = null;
+      if (!isActive() || document.visibilityState === "hidden") return;
 
       try {
         const res = await fetch(`/api/pdf-to-word/status?jobId=${jobId}`, {
           cache: "no-store",
         });
+        if (!isActive()) return;
+
         const data = (await res.json()) as {
           status?: string;
           fileName?: string;
           downloadUrl?: string;
           error?: string;
         };
+        if (!isActive()) return;
 
         if (data.status === "done" && data.downloadUrl) {
+          clearPollTimer();
           setResult({
             fileName: data.fileName || "dokumen.docx",
             downloadUrl: data.downloadUrl,
@@ -396,37 +443,60 @@ export default function PdfToWordTool({ limits }: { limits: PdfToolLimits }) {
         }
 
         if (data.status === "failed") {
-          throw new Error(data.error || "Konversi gagal.");
-        }
-
-        if (!res.ok && res.status === 404) {
-          throw new Error(data.error || "Proses konversi tidak ditemukan. Silakan coba lagi.");
-        }
-      } catch (pollError) {
-        const message = (pollError as Error).message;
-
-        if (message.includes("gagal") || message.includes("tidak ditemukan")) {
+          const message = data.error || "Konversi gagal.";
+          clearPollTimer();
           setError(message);
           setPhase("error");
           void refreshQuota();
           toast.add({ type: "error", description: message, priority: "high" });
           return;
         }
+
+        if (!res.ok && (res.status === 403 || res.status === 404)) {
+          const message =
+            data.error ||
+            (res.status === 404
+              ? "Proses konversi tidak ditemukan. Silakan coba lagi."
+              : "Akses ke proses konversi ditolak.");
+          clearPollTimer();
+          setError(message);
+          setPhase("error");
+          void refreshQuota();
+          toast.add({ type: "error", description: message, priority: "high" });
+          return;
+        }
+      } catch {
+        // Gangguan jaringan atau server sesaat: coba lagi sesuai jadwal.
       }
 
-      if (attempts >= MAX_POLLS) {
-        const message =
-          "Konversi memakan waktu lebih lama dari biasanya. Silakan cek kembali beberapa saat lagi.";
-        setError(message);
-        setPhase("error");
+      scheduleNext();
+    };
+
+    const onVisibilityChange = () => {
+      if (!isActive()) return;
+
+      if (document.visibilityState === "hidden") {
+        if (pollTimerRef.current !== null) {
+          window.clearTimeout(pollTimerRef.current);
+          pollTimerRef.current = null;
+        }
         return;
       }
 
-      pollTimerRef.current = window.setTimeout(tick, POLL_INTERVAL_MS);
+      if (pollTimerRef.current !== null) {
+        window.clearTimeout(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
+      void tick();
     };
 
-    clearPollTimer();
-    pollTimerRef.current = window.setTimeout(tick, 1500);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    pollCleanupRef.current = () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+
+    if (document.visibilityState !== "hidden") {
+      pollTimerRef.current = window.setTimeout(tick, POLL_SCHEDULE_MS[0]);
+    }
   };
 
   const isBusy = phase === "uploading" || phase === "converting";

@@ -4,7 +4,7 @@ import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import { PublicPageShell } from "@/components/public-page-shell";
 import PdfImageMergerTool from "@/components/pdf-image-merger-tool";
 import { ROUTES } from "@/lib/constants";
-import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
+import { PdfToolLimitsProvider } from "@/components/pdf-tool-limits-provider";
 import { createPageMetadata } from "@/lib/seo";
 import { CombineIcon } from "lucide-react";
 
@@ -15,11 +15,11 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER,
 });
 
-export default async function PdfImageMergerPage() {
-  const limits = await getPdfToolLimits();
+export default function PdfImageMergerPage() {
 
   return (
     <PublicPageShell>
+      <PdfToolLimitsProvider>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
@@ -36,9 +36,9 @@ export default async function PdfImageMergerPage() {
               perangkat Anda.
             </p>
           </header>
-          <PdfToolLimitHint limits={limits} />
+          <PdfToolLimitHint />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <PdfImageMergerTool limits={limits} />
+            <PdfImageMergerTool />
           </div>
           <PdfToolGuide
             toolName="PDF & Image Merger"
@@ -84,6 +84,7 @@ export default async function PdfImageMergerPage() {
           <PdfToolsCrossNav currentHref={ROUTES.PDF_TOOLS.PDF_IMAGE_MERGER} />
         </div>
       </main>
+      </PdfToolLimitsProvider>
     </PublicPageShell>
   );
 }

@@ -3,7 +3,7 @@
 import { InfoIcon } from "lucide-react";
 import Link from "next/link";
 import { useClerk } from "@clerk/nextjs";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 
 /**
  * Ringkasan batas yang sedang berlaku + ajakan menaikkan batas.
@@ -12,13 +12,12 @@ import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
  * diarahkan membeli produk/jasa. Staf dan pembeli hanya melihat batasnya.
  */
 export function PdfToolLimitHint({
-  limits,
   kind = "files",
 }: {
-  limits: PdfToolLimits;
   kind?: "files" | "pdf-to-word";
 }) {
   const clerk = useClerk();
+  const limits = usePdfToolLimits();
 
   const summary =
     kind === "pdf-to-word"

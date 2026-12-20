@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import {
   DndContext,
   KeyboardSensor,
@@ -178,7 +178,8 @@ function SortableImageItem({
   );
 }
 
-export default function DashboardImageToPdf({ limits }: { limits: PdfToolLimits }) {
+export default function DashboardImageToPdf() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.maxImageMb * 1024 * 1024;
   const [images, setImages] = useState<ImageFileItem[]>([]);
   const [isConverting, setIsConverting] = useState(false);

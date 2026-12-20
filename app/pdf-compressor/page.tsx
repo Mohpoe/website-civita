@@ -4,7 +4,7 @@ import DashboardPdfCompressor from "@/components/pdf-compressor-tool";
 import { PdfToolGuide } from "@/components/pdf-tool-guide";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
-import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
+import { PdfToolLimitsProvider } from "@/components/pdf-tool-limits-provider";
 import { createPageMetadata } from "@/lib/seo";
 import { FileDownIcon } from "lucide-react";
 
@@ -15,11 +15,11 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.PDF_COMPRESSOR,
 });
 
-export default async function PdfCompressorPage() {
-  const limits = await getPdfToolLimits();
+export default function PdfCompressorPage() {
 
   return (
     <PublicPageShell>
+      <PdfToolLimitsProvider>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
@@ -35,9 +35,9 @@ export default async function PdfCompressorPage() {
               diproses di perangkat Anda.
             </p>
           </header>
-          <PdfToolLimitHint limits={limits} />
+          <PdfToolLimitHint />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <DashboardPdfCompressor limits={limits} />
+            <DashboardPdfCompressor />
           </div>
           <PdfToolGuide
             toolName="PDF Compressor"
@@ -83,6 +83,7 @@ export default async function PdfCompressorPage() {
           <PdfToolsCrossNav currentHref={ROUTES.PDF_TOOLS.PDF_COMPRESSOR} />
         </div>
       </main>
+      </PdfToolLimitsProvider>
     </PublicPageShell>
   );
 }

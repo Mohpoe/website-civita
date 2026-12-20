@@ -4,7 +4,7 @@ import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import { PublicPageShell } from "@/components/public-page-shell";
 import ImageCompressorTool from "@/components/image-compressor-tool";
 import { ROUTES } from "@/lib/constants";
-import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
+import { PdfToolLimitsProvider } from "@/components/pdf-tool-limits-provider";
 import { createPageMetadata } from "@/lib/seo";
 import { ImageDownIcon } from "lucide-react";
 
@@ -15,11 +15,11 @@ export const metadata = createPageMetadata({
   path: ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR,
 });
 
-export default async function ImageCompressorPage() {
-  const limits = await getPdfToolLimits();
+export default function ImageCompressorPage() {
 
   return (
     <PublicPageShell>
+      <PdfToolLimitsProvider>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
@@ -36,9 +36,9 @@ export default async function ImageCompressorPage() {
               tanpa diunggah ke server.
             </p>
           </header>
-          <PdfToolLimitHint limits={limits} />
+          <PdfToolLimitHint />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <ImageCompressorTool limits={limits} />
+            <ImageCompressorTool />
           </div>
           <PdfToolGuide
             toolName="Image Compressor"
@@ -84,6 +84,7 @@ export default async function ImageCompressorPage() {
           <PdfToolsCrossNav currentHref={ROUTES.PDF_TOOLS.IMAGE_COMPRESSOR} />
         </div>
       </main>
+      </PdfToolLimitsProvider>
     </PublicPageShell>
   );
 }

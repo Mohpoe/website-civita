@@ -6,7 +6,7 @@ import { PdfToolLimitHint } from "@/components/pdf-tool-limit-hint";
 import { PdfToolsCrossNav } from "@/components/pdf-tools-cross-nav";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { ROUTES } from "@/lib/constants";
-import { getPdfToolLimits } from "@/lib/pdf-tool-limits";
+import { PdfToolLimitsProvider } from "@/components/pdf-tool-limits-provider";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -18,11 +18,11 @@ export const metadata: Metadata = createPageMetadata({
   ogDescription: "Konversi PDF ke Word yang rapi dan bisa diedit.",
 });
 
-export default async function PdfToWordPage() {
-  const limits = await getPdfToolLimits();
+export default function PdfToWordPage() {
 
   return (
     <PublicPageShell>
+      <PdfToolLimitsProvider>
       <main className="px-4 pt-28 pb-16 sm:px-6 md:pt-32">
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
@@ -38,9 +38,9 @@ export default async function PdfToWordPage() {
               dan gambar dipertahankan sebisa mungkin.
             </p>
           </header>
-          <PdfToolLimitHint limits={limits} kind="pdf-to-word" />
+          <PdfToolLimitHint kind="pdf-to-word" />
           <div className="nb rounded-lg bg-paper p-4 md:p-8">
-            <PdfToWordTool limits={limits} />
+            <PdfToWordTool />
           </div>
           <PdfToolGuide
             toolName="PDF to Word"
@@ -81,6 +81,7 @@ export default async function PdfToWordPage() {
           <PdfToolsCrossNav currentHref={ROUTES.PDF_TOOLS.PDF_TO_WORD} />
         </div>
       </main>
+      </PdfToolLimitsProvider>
     </PublicPageShell>
   );
 }

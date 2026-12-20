@@ -22,7 +22,7 @@ import {
   type PageSizeMode,
 } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import { cn } from "cn";
 import {
   DndContext,
@@ -336,7 +336,8 @@ function SortableFileItem({
   );
 }
 
-export default function PdfImageMergerTool({ limits }: { limits: PdfToolLimits }) {
+export default function PdfImageMergerTool() {
+  const limits = usePdfToolLimits();
   const maxPdfBytes = limits.maxPdfMb * 1024 * 1024;
   const maxImageBytes = limits.maxImageMb * 1024 * 1024;
   const [files, setFiles] = useState<MergerFileItem[]>([]);
@@ -629,7 +630,7 @@ export default function PdfImageMergerTool({ limits }: { limits: PdfToolLimits }
             <span className="text-xs text-muted-foreground">
               {isDragging
                 ? "File akan langsung ditambahkan ke daftar"
-                : "PDF, JPG, PNG, WebP • PDF 50 MB, gambar 20 MB"}
+                : `PDF, JPG, PNG, WebP • PDF ${limits.maxPdfMb} MB, gambar ${limits.maxImageMb} MB`}
             </span>
             <Input
               ref={fileInputRef}

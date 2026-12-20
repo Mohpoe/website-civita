@@ -17,7 +17,7 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { PAGE_SIZE_OPTIONS, appendPagesWithSize, getVisualPageSize, type PageSizeMode } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import JSZip from "jszip";
 import {
   ArchiveIcon,
@@ -91,7 +91,8 @@ function parsePageSelection(input: string, totalPages: number): number[] {
   return pages;
 }
 
-export default function DashboardPdfSplitter({ limits }: { limits: PdfToolLimits }) {
+export default function DashboardPdfSplitter() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);

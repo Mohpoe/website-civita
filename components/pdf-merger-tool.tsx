@@ -19,7 +19,7 @@ import {
   type PageSizeMode,
 } from "@/lib/pdf-page-size";
 import { fileDropActiveClass, useFileDrop } from "@/lib/use-file-drop";
-import type { PdfToolLimits } from "@/lib/pdf-tool-limits";
+import { usePdfToolLimits } from "@/components/pdf-tool-limits-provider";
 import { cn } from "cn";
 import {
   DndContext,
@@ -172,7 +172,8 @@ function SortableFileItem({
   );
 }
 
-export default function DashboardPdfMerger({ limits }: { limits: PdfToolLimits }) {
+export default function DashboardPdfMerger() {
+  const limits = usePdfToolLimits();
   const maxFileBytes = limits.maxPdfMb * 1024 * 1024;
   const [files, setFiles] = useState<PdfFileItem[]>([]);
   const [isMerging, setIsMerging] = useState(false);
