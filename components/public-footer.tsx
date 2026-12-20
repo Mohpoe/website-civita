@@ -154,7 +154,7 @@ export function PublicFooter({
 
         <nav
           aria-label="Alat gratis"
-          className="mt-10 flex flex-col gap-3 border-t-2 border-ink/10 pt-8"
+          className="mt-10 flex flex-col gap-3 border-t-2 border-ink/10 pt-12"
         >
           <h2 className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
             Alat Gratis
