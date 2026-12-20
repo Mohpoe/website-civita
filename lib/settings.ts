@@ -89,7 +89,7 @@ export async function readSiteSettings(): Promise<SiteSettings> {
  */
 const loadSiteSettings = unstable_cache(readSiteSettings, ["site-settings"], {
   tags: [SITE_SETTINGS_TAG],
-  revalidate: 300,
+  revalidate: 3600,
 });
 
 export function getSiteSettings(): Promise<SiteSettings> {

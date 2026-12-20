@@ -178,9 +178,16 @@ export async function upsertProductAction(state: ActionState | null, formData: F
   const slug = await ensureUniqueProductSlug(validatedSlug || title, id || undefined);
   const featuresJson = JSON.stringify(features);
   let productSaved = false;
+  let previousSlug: string | null = null;
 
   try {
     if (id) {
+      // Ambil slug lama supaya URL lama ikut di-revalidate saat slug diganti.
+      const previousRows = (await sql`
+        SELECT slug FROM products WHERE id = ${id} LIMIT 1
+      `) as { slug: string | null }[];
+      previousSlug = previousRows[0]?.slug ?? null;
+
       // PROSES UPDATE
       await sql`
         UPDATE products
@@ -245,6 +252,9 @@ export async function upsertProductAction(state: ActionState | null, formData: F
     // #endregion
 
     revalidateProductPages(slug);
+    if (previousSlug && previousSlug !== slug) {
+      revalidatePath(`${ROUTES.PRODUCTS}/${previousSlug}`);
+    }
     revalidatePath(ROUTES.DASHBOARD.HOME);
     revalidatePath(ROUTES.DASHBOARD.ORDER_PRODUCTS);
     revalidatePath(ROUTES.DASHBOARD.ADMIN);

@@ -1,12 +1,13 @@
 "use server";
 
 import { ROUTES } from "@/lib/constants";
+import { PRODUCTS_TAG } from "@/lib/products";
 import { ensureUniqueProductSlug } from "@/lib/product-slug";
 import { sql } from "@/lib/utils";
 import { ProductSnapshot } from "@/types/global";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { randomUUID } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 const allowedRoles = ["admin", "superadmin"];
 
@@ -96,6 +97,8 @@ export async function restoreSnapshotAction(snapshotId: string) {
 
     await sql`DELETE FROM product_snapshots WHERE id = ${snapshotId}`;
 
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
+    revalidatePath(ROUTES.PRODUCTS);
     revalidatePath(ROUTES.DASHBOARD.HOME);
     revalidatePath(ROUTES.DASHBOARD.ORDER_PRODUCTS);
     revalidatePath(ROUTES.DASHBOARD.ADMIN);

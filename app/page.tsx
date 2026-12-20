@@ -5,7 +5,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicNavigation } from "@/components/public-header";
 import { ProductCard } from "@/components/products/product-card";
 import { buttonVariants } from "@/components/ui/button";
-import { getProducts } from "@/lib/actions/product";
+import { getActiveProducts } from "@/lib/products";
 import { PDF_TOOLS } from "@/lib/pdf-tools";
 import { getActiveServices } from "@/lib/service-catalog";
 import { SERVICE_HIGHLIGHTS } from "@/lib/services";
@@ -33,7 +33,7 @@ import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SiWhatsapp } from "react-icons/si";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata = createPageMetadata({
   title: "Jasa Pembuatan CV & Template CV ATS – CIVITA",
@@ -130,7 +130,7 @@ interface LandingServiceCard {
 export default async function HomePage() {
   const [settings, products, testimonials, services] = await Promise.all([
     getSiteSettings(),
-    getProducts(true),
+    getActiveProducts(),
     getActiveTestimonials(),
     getActiveServices(),
   ]);

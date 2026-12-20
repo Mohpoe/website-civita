@@ -40,7 +40,7 @@ export async function readTestimonials(onlyActive = false): Promise<Testimonial[
 const loadActiveTestimonials = unstable_cache(
   () => readTestimonials(true),
   ["active-testimonials"],
-  { tags: [TESTIMONIALS_TAG], revalidate: 300 },
+  { tags: [TESTIMONIALS_TAG], revalidate: 3600 },
 );
 
 export function getActiveTestimonials(): Promise<Testimonial[]> {

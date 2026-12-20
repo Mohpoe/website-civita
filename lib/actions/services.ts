@@ -57,11 +57,14 @@ async function requireRole(roles: string[]): Promise<{ ok: true; userId: string;
   return { ok: true, userId: user.id, role };
 }
 
-function revalidateServices() {
+function revalidateServices(slugs: string[] = []) {
   revalidateTag(SERVICES_TAG, { expire: 0 });
   revalidatePath(ROUTES.ROOT);
   revalidatePath(ROUTES.SERVICES);
   revalidatePath(`${ROUTES.SERVICES}/[slug]`, "page");
+  for (const slug of new Set(slugs)) {
+    if (slug) revalidatePath(`${ROUTES.SERVICES}/${slug}`);
+  }
   revalidatePath(ROUTES.DASHBOARD.ORDER_SERVICES);
   revalidatePath(ROUTES.DASHBOARD.ADMIN_SERVICES);
   revalidatePath(ROUTES.DASHBOARD.SERVICE_CATALOG);
@@ -155,6 +158,14 @@ export async function upsertServiceAction(
   const sortOrder = Number.isFinite(rawOrder) && rawOrder >= 0 ? Math.floor(rawOrder) : 0;
 
   try {
+    let previousSlug: string | null = null;
+    if (existingId) {
+      const previousRows = (await sql`
+        SELECT slug FROM services WHERE id = ${existingId} LIMIT 1
+      `) as { slug: string | null }[];
+      previousSlug = previousRows[0]?.slug ?? null;
+    }
+
     await sql`
       INSERT INTO services (id, slug, name, description, price, prices, icon, accent, tags, languages, is_active, sort_order, updated_at)
       VALUES (
@@ -178,7 +189,9 @@ export async function upsertServiceAction(
         updated_at = now()
     `;
 
-    revalidateServices();
+    revalidateServices(
+      previousSlug && previousSlug !== slug ? [slug, previousSlug] : [slug],
+    );
     return { success: true, message: "Layanan berhasil disimpan." };
   } catch (error) {
     console.error("Gagal menyimpan layanan:", error);
@@ -201,8 +214,12 @@ export async function toggleServiceAction(formData: FormData): Promise<ActionSta
   if (!id) return { success: false, message: "Layanan tidak ditemukan." };
 
   try {
-    await sql`UPDATE services SET is_active = ${isActive}, updated_at = now() WHERE id = ${id}`;
-    revalidateServices();
+    const rows = (await sql`
+      UPDATE services SET is_active = ${isActive}, updated_at = now()
+      WHERE id = ${id}
+      RETURNING slug
+    `) as { slug: string }[];
+    revalidateServices(rows.map((row) => row.slug));
     return {
       success: true,
       message: isActive ? "Layanan ditampilkan kembali." : "Layanan disembunyikan dari halaman utama.",
@@ -263,14 +280,14 @@ export async function deleteServiceAction(formData: FormData): Promise<ActionSta
 
   try {
     const rows = (await sql`
-      DELETE FROM services WHERE id = ${id} RETURNING id
-    `) as { id: string }[];
+      DELETE FROM services WHERE id = ${id} RETURNING id, slug
+    `) as { id: string; slug: string }[];
 
     if (rows.length === 0) {
       return { success: false, message: "Layanan tidak ditemukan." };
     }
 
-    revalidateServices();
+    revalidateServices(rows.map((row) => row.slug));
     return { success: true, message: "Layanan dihapus. Riwayat pesanan tetap tersimpan." };
   } catch (error) {
     console.error("Gagal menghapus layanan:", error);
@@ -464,7 +481,7 @@ export async function attachServiceResultAction(
     }
 
     // Beri tahu klien lewat chat supaya hasil baru terlihat tanpa harus
-    // memuat ulang halaman (chat dipolling tiap 3 detik).
+    // memuat ulang halaman (chat dipolling tiap 5 detik).
     if (oldUrl !== resultFileUrl) {
       const note = adminNotes
         ? `Berkas hasil sudah dikirim. Catatan admin: ${adminNotes}`

@@ -1,14 +1,23 @@
 "use server";
 
 import { ROUTES } from "@/lib/constants";
+import { PRODUCTS_TAG } from "@/lib/products";
 import { getErrorCode, getErrorMessage } from "@/lib/errors";
 import { sql } from "@/lib/utils";
 import { ActionState, Category } from "@/types/global";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { randomUUID } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 const allowedRoles = ["admin", "superadmin"];
+
+/** Perubahan kategori memengaruhi kartu & filter produk di katalog publik. */
+function revalidateCatalog() {
+  revalidateTag(PRODUCTS_TAG, { expire: 0 });
+  revalidatePath(ROUTES.PRODUCTS);
+  revalidatePath(`${ROUTES.PRODUCTS}/[slug]`, "page");
+  revalidatePath(ROUTES.ROOT);
+}
 
 // #region 1. GET CATEGORIES
 export async function getCategories(): Promise<Category[]> {
@@ -66,9 +75,9 @@ export async function upsertCategoryAction(state: ActionState | null, formData: 
       `;
     }
 
+    revalidateCatalog();
     revalidatePath(ROUTES.DASHBOARD.HOME);
     revalidatePath(ROUTES.DASHBOARD.ADMIN);
-    revalidatePath(ROUTES.ROOT);
 
     return { success: true, message: "Kategori berhasil disimpan!" };
   } catch (error) {
@@ -97,9 +106,9 @@ export async function deleteCategoryAction(formData: FormData) {
   try {
     await sql`DELETE FROM categories WHERE id = ${id}`;
 
+    revalidateCatalog();
     revalidatePath(ROUTES.DASHBOARD.HOME);
     revalidatePath(ROUTES.DASHBOARD.ADMIN);
-    revalidatePath(ROUTES.ROOT);
     return { success: true, message: "Kategori berhasil dihapus!" };
   } catch (error) {
     console.error("Error deleting category:", error);

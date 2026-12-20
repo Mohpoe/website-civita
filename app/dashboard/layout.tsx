@@ -7,8 +7,7 @@ import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Script from "next/script";
-import { getProducts } from "@/lib/actions/product";
-import { Product } from "@/types/global";
+import { getActiveProducts } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -32,7 +31,7 @@ export default async function DashBoardLayout({ children }: LayoutProps<"/dashbo
     redirect("/");
   }
 
-  const products = (await getProducts(true)) as Product[];
+  const products = await getActiveProducts();
   const hasNewProducts = products.some((p) => isNewProduct(p.created_at));
 
   return (
